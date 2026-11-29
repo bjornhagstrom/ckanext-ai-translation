@@ -1,0 +1,105 @@
+# EXAMPLE dataset schema: title, description and keywords in two languages through ckanext-fluent, with the
+# translation settings ckanext-ai-translation reads. An integration example, NOT a binding metadata schema.
+#
+#   ckan.plugins           = ... ai_translation fluent scheming_datasets ...   (fluent BEFORE scheming_datasets)
+#   scheming.dataset_schemas = ckanext.ai_translation.examples:fluent_schema.yaml
+#   scheming.presets       = ckanext.scheming:presets.json ckanext.fluent:presets.json
+#   ckan.locale_default    = en
+#
+# then, once, for the datasets that already exist:  ckan -c $CKAN_INI ai-translation migrate-multilingual
+# The validators named ai_translation_* come from this extension, so its plugin must be loaded.
+# English (the portal's main language) is required, Swedish recommended; nothing is translated without an editor.
+scheming_version: 2
+dataset_type: dataset
+
+# Optional: how strongly a missing translation is reported when the languages come from the multilingual fields
+# (without the translation_hashes field below), and where the requirement comes from (shown with a finding).
+ai_translation:
+  level: recommended
+  source: The portal's metadata guidelines
+
+dataset_fields:
+# CKAN's own title stays, hidden in the form: it is filled from title_translated (the default language) when a
+# dataset is saved, so lists and search keep working.
+- field_name: title
+  form_snippet: null
+  display_snippet: null
+  validators: ignore_missing unicode_safe
+
+- field_name: title_translated
+  label: {en: Title, sv: Titel}
+  preset: fluent_core_translated
+  form_snippet: ai_translation_title.html
+  display_snippet: null
+  form_languages: [en, sv]
+  fluent_required_language: en
+  validators: ai_translation_fluent_from_core fluent_text ai_translation_fluent_to_core
+
+- field_name: name
+  label: {en: URL, sv: URL}
+  preset: dataset_slug
+
+- field_name: notes
+  form_snippet: null
+  display_snippet: null
+  validators: ignore_missing unicode_safe
+
+- field_name: notes_translated
+  label: {en: Description, sv: Beskrivning}
+  preset: fluent_core_translated
+  form_snippet: fluent_markdown.html
+  display_snippet: null
+  form_languages: [en, sv]
+  fluent_required_language: en
+  validators: ai_translation_fluent_from_core fluent_text ai_translation_fluent_to_core
+
+- field_name: tag_string
+  label: {en: Tags, sv: Nyckelord}
+  preset: tag_string_autocomplete
+
+- field_name: keywords_translated
+  label: {en: Tags (Swedish), sv: Nyckelord (svenska)}
+  preset: fluent_tags
+  validators: fluent_tags ai_translation_fluent_tags_strip
+  output_validators: ai_translation_fluent_tags_output
+  form_languages: [sv]
+  form_attrs:
+    class: form-control
+    data-module: autocomplete
+    data-module-tags: ""
+
+- field_name: owner_org
+  label: {en: Organization, sv: Organisation}
+  preset: dataset_organization
+
+# Hidden: which source text each translation was last updated against (a checksum per field and language), kept by
+# the ai_translation_state validator for the rule translation_outdated. It also holds the translation settings, in
+# one place: add a language to target_languages and to the fields' form_languages.
+- field_name: translation_hashes
+  form_snippet: null
+  display_snippet: null
+  validators: ai_translation_state
+  translation_targets:
+    title_translated: title_translated
+    notes_translated: notes_translated
+    keywords_translated: tag_string
+  source_language: en
+  target_languages:
+    sv: recommended
+  translation_instructions:
+    sv: Use the terms of Swedish public administration.
+  translation_glossary:
+    sv:
+      municipality: kommun
+
+resource_fields:
+- field_name: url
+  label: {en: URL, sv: URL}
+  preset: resource_url_upload
+- field_name: name
+  label: {en: Name, sv: Namn}
+- field_name: description
+  label: {en: Description, sv: Beskrivning}
+- field_name: format
+  label: {en: Format, sv: Format}
+  preset: resource_format_autocomplete

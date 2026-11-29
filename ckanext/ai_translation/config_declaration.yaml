@@ -1,0 +1,30 @@
+# Declared only so CKAN does not log "Option ... is not declared" at every start. No option has a default here on
+# purpose: the code supplies its own. See the README for what each one means.
+version: 1
+groups:
+  - annotation: ckanext-ai-translation
+    options:
+      - key: ckanext.ai_translation.schema_file
+        description: Path to the ckanext-scheming schema YAML file the translation settings are read from (default the dataset schema ckanext-scheming has loaded).
+      - key: ckanext.ai_translation.instructions
+        description: The whole instruction to the AI for a translation ({source} and {target} become the languages' names). Editable at runtime on /ckan-admin/ai-translation; the default text is in prompts.py.
+      - key: ckanext.ai_translation.translate_fields
+        description: Further multilingual fields the AI translates besides the title, description and keywords, by source field name, or none (else the schema's ai_translate marks). Editable at runtime on /ckan-admin/ai-translation/fields.
+      - key: ckanext.ai_translation.jobs
+        description: Queue translations for a worker, ckan ai-translation worker (auto, on or off). auto queues when a worker listens, else runs in the web request.
+      - key: ckanext.ai_translation.max_concurrent
+        description: Most translation calls at the same moment, across all workers (0 is no limit; default 4). Needs Redis.
+      - key: ckanext.ai_translation.max_per_minute
+        description: Most translation requests per minute (one request is a call per target language), across all workers (0 is no limit).
+      - key: ckanext.ai_translation.max_jobs_per_user
+        description: Most queued or running translations per user (0 is no limit; default 3).
+      - key: ckanext.ai_translation.max_per_user_per_day
+        description: Most translations per user per day, UTC (0 is no limit).
+      - key: ckanext.ai_translation.retry_pauses
+        description: Seconds to wait before each new try after a rate limit or an overloaded service (default 5 15 45).
+      - key: ckanext.ai_translation.breaker_failures
+        description: Failures within a minute that open the circuit breaker (0 turns it off; default 5).
+      - key: ckanext.ai_translation.breaker_seconds
+        description: How long all translation calls stop while the circuit breaker is open (default 30).
+      - key: ckanext.ai_translation.slot_wait_seconds
+        description: How long a worker waits for a free place before giving up (default 120).

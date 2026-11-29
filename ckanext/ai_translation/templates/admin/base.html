@@ -1,0 +1,8 @@
+{% ckan_extends %}
+
+{#- One tab for the extension; its parts are under it (ai_translation/admin/_nav.html). -#}
+{% block content_primary_nav %}
+  {{ super() }}
+  {{ h.build_nav_icon('ai_translation.settings_page', _('AI translation'), icon='language',
+                      highlight_controllers=['ai_translation']) }}
+{% endblock %}

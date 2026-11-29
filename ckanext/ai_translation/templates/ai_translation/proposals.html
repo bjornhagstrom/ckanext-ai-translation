@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{#- The translation proposals for an editor, from the tab on their dashboard. Sysadmins also have them under the
+    extension's tab in the sysadmin pages. -#}
+{# No sidebar: CKAN then gives the page its full width. #}
+{% block secondary %}{% endblock %}
+{% block subtitle %}{{ _('Translation proposals') }}{% endblock %}
+{% block breadcrumb_content %}<li class="active">{{ _('Translation proposals') }}</li>{% endblock %}
+{% block primary_content_inner %}
+  <h1 class="page-heading">{{ _('Translation proposals') }}</h1>
+  {% snippet 'ai_translation/snippets/proposals_list.html', cards=cards, pager=pager, back=back %}
+{% endblock %}

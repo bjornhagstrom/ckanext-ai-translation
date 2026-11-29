@@ -1,0 +1,18 @@
+{% ckan_extends %}
+
+{#- On a page in a target language: the dataset's keywords in that language, linked to a search on them
+    (keyword_tags.py). Otherwise CKAN's own tags. -#}
+{% block package_tags %}
+  {%- set keywords = h.ai_translation_page_keywords(pkg) -%}
+  {%- if keywords %}
+  <section class="tags">
+    <ul class="tag-list">
+      {%- for keyword in keywords %}
+      <li><a class="tag" href="{{ keyword.url }}" title="{{ keyword.name }}">{{ keyword.name|truncate(22) }}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- else %}
+  {{ super() }}
+  {%- endif %}
+{% endblock %}

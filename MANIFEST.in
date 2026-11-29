@@ -1,0 +1,10 @@
+include README.md LICENSE CHANGELOG.md SECURITY.md CONTRIBUTING.md AI_ASSISTANCE.md
+include ckanext/ai_translation/config_declaration.yaml
+recursive-include ckanext/ai_translation/templates *
+recursive-include ckanext/ai_translation/assets *
+recursive-include ckanext/ai_translation/i18n *
+recursive-include ckanext/ai_translation/migration *
+recursive-include ckanext/ai_translation/examples *.yaml
+include babel.cfg babel_ckan_tag_shims.py pytest.ini test.ini
+global-exclude *.py[cod]
+prune **/__pycache__

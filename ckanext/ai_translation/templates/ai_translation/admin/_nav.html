@@ -1,0 +1,8 @@
+{#- The extension's one tab in the sysadmin pages, and its parts. -#}
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if active == 'instructions' %}active{% endif %}" href="{{ h.url_for('ai_translation.settings_page') }}">{{ _('Instructions to the AI') }}</a></li>
+  <li class="nav-item"><a class="nav-link {% if active == 'fields' %}active{% endif %}" href="{{ h.url_for('ai_translation.fields_page') }}">{{ _('More fields') }}</a></li>
+  <li class="nav-item"><a class="nav-link {% if active == 'proposals' %}active{% endif %}" href="{{ h.url_for('ai_translation.admin_proposals_page') }}">{{ _('Translation proposals') }}</a></li>
+  {# The connection to the AI is shared by every extension that uses it: its page is ckanext-ai-connector's. #}
+  {% if ai_settings_url %}<li class="nav-item"><a class="nav-link" href="{{ ai_settings_url }}" title="{{ _('The connection to the AI service, shared by every extension that uses AI') }}">{{ _('AI settings (shared)') }}</a></li>{% endif %}
+</ul>

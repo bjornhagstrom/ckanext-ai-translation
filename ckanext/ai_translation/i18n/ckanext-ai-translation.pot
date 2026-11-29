@@ -1,0 +1,794 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ckanext/ai_translation/actions.py:77
+msgid "Sign in to ask for translations."
+msgstr ""
+
+#: ckanext/ai_translation/actions.py:165
+msgid "The metadata schema names no fields to translate."
+msgstr ""
+
+#: ckanext/ai_translation/actions.py:171
+msgid "None of the requested languages is a target language."
+msgstr ""
+
+#: ckanext/ai_translation/actions.py:184
+#, python-brace-format
+msgid "'{field}' is longer than {count} characters, and is not sent to the AI."
+msgstr ""
+
+#: ckanext/ai_translation/actions.py:187
+#, python-brace-format
+msgid "There is no text in {language} to translate yet."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:45
+msgid "Translation of metadata"
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:45
+#: ckanext/ai_translation/templates/admin/base.html:6
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:5
+#: ckanext/ai_translation/templates/ai_translation/admin/proposals.html:4
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:4
+#: ckanext/ai_translation/templates/user/dashboard.html:8
+msgid "AI translation"
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:53
+msgid ""
+"ckanext-ai-connector, which is not installed, holds the AI connection. "
+"Install it and add ai_connector to ckan.plugins."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:90
+msgid "The AI provider could not translate the texts."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:94
+msgid ""
+"The AI service was busy or unavailable just now; it is not the settings. "
+"Try again in a while."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:97
+msgid ""
+"The AI service did not answer in time. A faster model, or a longer time "
+"limit on the AI settings page, can help."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:100
+msgid ""
+"The AI service refused more calls for now (too many calls, or the "
+"account's quota is used up). Try again later."
+msgstr ""
+
+#: ckanext/ai_translation/ai.py:120
+msgid "The AI provider returned an invalid translation."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:28 ckanext/ai_translation/checks.py:30
+#: ckanext/ai_translation/checks.py:31
+msgid "Database"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:30
+msgid "The table of translation proposals exists."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:31
+msgid "The table of translation proposals is missing."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:40 ckanext/ai_translation/checks.py:42
+msgid "AI"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:40
+msgid "No translations can be suggested."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:43
+#, python-brace-format
+msgid "The shared AI connection is ready ({model})."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:49
+msgid "Languages"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:58
+msgid "The schema has no multilingual fields, so there is nothing to translate."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:59
+msgid "Add multilingual fields (ckanext-fluent) to the schema to use them."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:67
+#: ckanext/ai_translation/templates/ai_translation/admin/_nav.html:4
+msgid "More fields"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:76
+#, python-brace-format
+msgid "Only {count} fields are translated. Left out: {fields}."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:80
+#, python-brace-format
+msgid "The AI also translates: {fields}."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:81
+msgid "The AI translates the title, description and keywords only."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:83
+#, python-brace-format
+msgid "Not multilingual text fields of the schema, left out: {fields}."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:86
+msgid "Correct the list on the page AI translation, More fields."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:93
+msgid "Background work"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:99
+msgid "Redis is not reachable, so AI requests run in the page."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:100
+msgid "Check CKAN's Redis settings."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:109
+msgid "Requests are queued but no worker is listening."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:111
+#, python-format
+msgid "%d worker(s) listening, %d request(s) waiting, %d call(s) in progress."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:113
+msgid "the AI service limited us"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:113
+msgid "the AI service stopped answering"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:114
+msgid "requests waited too long for a free place"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:114
+msgid "a person reached their limit"
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:116
+#, python-format
+msgid "Limits reached today (%s)."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:117
+msgid "If this is common, use a stronger AI model or plan, or raise the limits."
+msgstr ""
+
+#: ckanext/ai_translation/checks.py:119
+msgid "Off: AI requests run in the page."
+msgstr ""
+
+#: ckanext/ai_translation/jobs.py:61 ckanext/ai_translation/jobs.py:73
+#: ckanext/ai_translation/jobs.py:189
+msgid "The AI request failed."
+msgstr ""
+
+#: ckanext/ai_translation/jobs.py:178 ckanext/ai_translation/jobs.py:181
+msgid "The AI request is no longer there. Start it again."
+msgstr ""
+
+#: ckanext/ai_translation/jobs.py:191
+msgid "The AI request did not finish. Try again."
+msgstr ""
+
+#: ckanext/ai_translation/limits.py:187
+msgid "The daily limit of AI requests is reached. Try again tomorrow."
+msgstr ""
+
+#: ckanext/ai_translation/limits.py:196
+#, python-format
+msgid ""
+"You already have %d AI requests waiting or running. Wait for one to "
+"finish."
+msgstr ""
+
+#: ckanext/ai_translation/limits.py:242
+#, python-format
+msgid "The AI service is not answering right now. Try again in %d seconds."
+msgstr ""
+
+#: ckanext/ai_translation/limits.py:249 ckanext/ai_translation/limits.py:256
+msgid "The AI service is busy. Try again in a minute."
+msgstr ""
+
+#: ckanext/ai_translation/multilingual.py:114
+msgid "Missing value"
+msgstr ""
+
+#: ckanext/ai_translation/multilingual.py:115
+msgid "Text in the default language is missing."
+msgstr ""
+
+#: ckanext/ai_translation/proposals.py:235
+#: ckanext/ai_translation/proposals.py:244
+#: ckanext/ai_translation/proposals.py:266
+#: ckanext/ai_translation/proposals.py:278
+#: ckanext/ai_translation/proposals.py:282
+msgid "You may not edit this dataset."
+msgstr ""
+
+#: ckanext/ai_translation/proposals.py:242
+#: ckanext/ai_translation/proposals.py:276
+msgid "This proposal is no longer open."
+msgstr ""
+
+#: ckanext/ai_translation/proposals.py:250
+msgid ""
+"The text of the dataset has changed since this was proposed. Ask for a "
+"new proposal."
+msgstr ""
+
+#: ckanext/ai_translation/proposals.py:255
+msgid ""
+"The translations of this proposal have been changed since it was made. "
+"Ask for a new proposal."
+msgstr ""
+
+#: ckanext/ai_translation/proposals.py:261
+#, python-brace-format
+msgid "The dataset could not be saved: {message}"
+msgstr ""
+
+#: ckanext/ai_translation/rules.py:155
+#, python-brace-format
+msgid "'{field}' has no version in {language}. It is required."
+msgstr ""
+
+#: ckanext/ai_translation/rules.py:157
+#, python-brace-format
+msgid "'{field}' has no version in {language}. It is recommended."
+msgstr ""
+
+#: ckanext/ai_translation/rules.py:165
+#, python-brace-format
+msgid ""
+"'{field}' has changed since the version in {language} was last updated. "
+"Check that the translation is still correct."
+msgstr ""
+
+#: ckanext/ai_translation/settings.py:40
+#, python-brace-format
+msgid "Keep the instructions under {count} characters."
+msgstr ""
+
+#: ckanext/ai_translation/settings.py:87
+#, python-brace-format
+msgid "Not a field name: {name}"
+msgstr ""
+
+#: ckanext/ai_translation/views.py:50 ckanext/ai_translation/views.py:101
+#: ckanext/ai_translation/views.py:176 ckanext/ai_translation/views.py:195
+#: ckanext/ai_translation/views.py:235
+msgid "Not authorized."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:58
+msgid "The default instruction applies again."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:67
+msgid "Dataset not found."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:79
+msgid "The instruction is saved and applies now."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:106
+msgid "The server's setting applies again."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:122
+#, python-brace-format
+msgid "Tick at most {count} fields."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:127
+msgid "Saved. It applies now."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:139
+msgid "a list, translated from the keywords"
+msgstr ""
+
+#: ckanext/ai_translation/views.py:244
+msgid "Tick “I have read this and it can be applied” first, then apply."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:250 ckanext/ai_translation/views.py:253
+msgid "Choose at least one proposal."
+msgstr ""
+
+#: ckanext/ai_translation/views.py:268
+#, python-brace-format
+msgid "{count} translation applied."
+msgid_plural "{count} translations applied."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_translation/views.py:271
+#, python-brace-format
+msgid "{count} proposal rejected."
+msgid_plural "{count} proposals rejected."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/_nav.html:5
+#: ckanext/ai_translation/templates/ai_translation/proposals.html:6
+#: ckanext/ai_translation/templates/ai_translation/proposals.html:7
+#: ckanext/ai_translation/templates/ai_translation/proposals.html:9
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:64
+msgid "Translation proposals"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/_nav.html:3
+msgid "Instructions to the AI"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/_nav.html:7
+msgid "The connection to the AI service, shared by every extension that uses AI"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/_nav.html:7
+msgid "AI settings (shared)"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:8
+#, python-brace-format
+msgid ""
+"The AI always translates the title, the description and the keywords. "
+"Here the portal can let it translate further multilingual fields of the "
+"metadata schema as well, one at a time. For each such field the AI "
+"service gets its name, its label, whether it is Markdown, and its text in"
+" the source language. Tick only fields whose texts the portal may send to"
+" the AI service. At most {count} fields; a text longer than {length} "
+"characters is not sent."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:9
+msgid ""
+"Whether a field is ticked or not, the rule check points out a translation"
+" that is missing or out of date in the fields it checks."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:12
+#, python-brace-format
+msgid "Only {count} fields are translated. Left out:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:15
+msgid ""
+"The setting names fields that are not multilingual text fields of the "
+"schema, and they are left out:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:22
+msgid "Field"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:22
+msgid "Text"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:22
+msgid "Note"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:33
+msgid "Markdown"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:33
+msgid "Plain text"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:35
+msgid "Cannot be used:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:36
+msgid ""
+"Turned on in the metadata schema (ai_translate), so ticked unless this "
+"page says otherwise."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:43
+msgid "The schema has no further multilingual fields."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:47
+msgid "set on this page"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:47
+#, python-brace-format
+msgid "Without the setting on this page, the server's setting applies: {value}"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:47
+msgid ""
+"Without the choice on this page, the fields the metadata schema marks "
+"with ai_translate are translated (none, if it marks none)."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:50
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:74
+msgid "Save"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:58
+msgid "Reset the fields on this page to the server's setting?"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/fields.html:59
+msgid "Use the server defaults"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:8
+msgid "The AI cannot translate yet, so this instruction is not used:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:9
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:12
+msgid "AI settings"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:12
+msgid "The model that translates is chosen on the page"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:15
+#, python-brace-format
+msgid ""
+"This is the whole instruction to the AI for a translation. The text here "
+"is only our default: change any of it to fit this catalogue. {source} and"
+" {target} are replaced by the names of the languages. The answer format "
+"is asked for separately in every request, and each request also carries "
+"the texts to translate: the title, description and keywords, and the "
+"further fields turned on under More fields."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:16
+msgid ""
+"The built-in part is in English, which the AI follows best. Your own text"
+" can be in any language."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:18
+msgid ""
+"Sent with every translation as well, per language, from the metadata "
+"schema:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:22
+msgid "no instructions"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:22
+#, python-format
+msgid "a glossary of %(count)s term"
+msgid_plural "a glossary of %(count)s terms"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:26
+msgid "The metadata schema names no languages to translate into."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:32
+msgid "The instruction to the AI"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:33
+msgid "Now:"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+msgid "empty: the AI gets no instruction"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+msgid "changed on this page"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+msgid "the default text is used"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:38
+msgid ""
+"Emptying the field sends the AI no instruction at all. “Use the default "
+"text” brings our default back."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:40
+msgid "Show the default text"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:43
+msgid "Try on a dataset"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:44
+msgid ""
+"Runs the AI with the text in the form, without saving it. Nothing in the "
+"dataset changes."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:45
+#, python-brace-format
+msgid "It translates into {languages}. This can take up to a minute."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:45
+msgid "and"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:48
+msgid "Dataset"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:49
+msgid "Type part of a dataset's title or name"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:54
+msgid "Translating… this can take up to a minute"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:55
+msgid "Try the translation"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:62
+msgid "Trial with the text in the form (nothing is saved)"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:67
+msgid "Nothing to translate in this dataset."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:81
+msgid "Use the default text"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:14
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:57
+msgid "No translation is missing or out of date."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:15
+msgid "The translations could not be checked."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:16
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:42
+msgid "Error"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:17
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:42
+msgid "Needs review"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:18
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:42
+msgid "Information"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:19
+msgid "AI is translating…"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:20
+msgid "Waiting for its turn with the AI…"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:21
+#, python-brace-format
+msgid "Waiting in line: {count} before you…"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:22
+msgid "The suggestions are ready. Read each one before you use it."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:23
+msgid "There was nothing to translate."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:24
+msgid "The translation could not be completed."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:25
+msgid "The AI did not answer in time. Try again."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:26
+msgid "The connection was lost. Try again."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:27
+#, python-brace-format
+msgid "No suggestions in {language}: {error}"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:28
+msgid "Suggested translations"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:29
+#, python-brace-format
+msgid "Proposal from {date}"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:30
+msgid ""
+"Machine-translated: check each suggestion before you use it. Nothing is "
+"saved until you save the dataset."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:31
+#, python-brace-format
+msgid "{language} (source)"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:32
+#, python-brace-format
+msgid "Now in the form, replaced when you use the suggestion: {text}"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:33
+#, python-brace-format
+msgid "Now in the form: {text}. Using the suggestion adds its keywords to these."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:34
+#, python-brace-format
+msgid "Suggestion ({language}), you can edit it"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:35
+#, python-brace-format
+msgid "{field} ({language})"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:36
+msgid "Use"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:37
+msgid "Used"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:38
+msgid "Added to the form. Save the dataset to keep it."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:39
+msgid "The suggestion is empty. Write a text, or leave the field as it is."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:40
+msgid "The form has no field for this translation."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:47
+msgid "Translations"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:48
+#, python-brace-format
+msgid ""
+"The title, description and keywords are written in {source} and "
+"translated into {languages}. The AI can suggest translations of the texts"
+" in the form; you read and edit each one, and nothing is saved until you "
+"save the dataset."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:63
+#, python-brace-format
+msgid ""
+"There is a translation proposal for this dataset from {date}. Use it "
+"here, or decide on it on the proposals page."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:69
+msgid "Get translations"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:72
+msgid "Translation proposals for your datasets"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:7
+msgid ""
+"These are machine translations that nobody has read yet. Compare each one"
+" with the source text, correct it if needed, and then apply it. Nothing "
+"changes in a dataset until you apply a proposal. You only see the "
+"datasets you may edit."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:9
+msgid "There are no proposals to review."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:13
+msgid "The decision could not be saved. Try again."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:21
+msgid "Proposed"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:21
+msgid "Machine-translated: check before applying"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:34
+msgid "Keywords, separated by commas. They are added to the ones already there."
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:40
+msgid "Apply"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:41
+msgid "Reject"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:44
+msgid "I have read this and it can be applied"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/snippets/proposals_list.html:52
+msgid "Apply the ticked proposals"
+msgstr ""
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:8
+#, python-brace-format
+msgid "Translates from {source} into {targets}."
+msgstr ""

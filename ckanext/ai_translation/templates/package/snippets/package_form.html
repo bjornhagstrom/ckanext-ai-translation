@@ -1,0 +1,8 @@
+{% ckan_extends %}
+
+{#- ckanext-ai-translation's part of the dataset form, before the buttons. It shows itself only to someone who may edit the
+    dataset, and only when the schema names languages to translate into (see form.py). -#}
+{% block form_actions %}
+  {% snippet 'ai_translation/snippets/form_section.html', data=data %}
+  {{ super() }}
+{% endblock %}

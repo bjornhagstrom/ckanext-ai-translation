@@ -1,0 +1,14 @@
+ai-translation-form:
+  output: ai_translation/%(version)s_form.js
+  contents:
+    - js/translation-form.js
+
+ai-translation-form-css:
+  output: ai_translation/%(version)s_form.css
+  contents:
+    - css/translation-form.css
+
+ai-translation-proposals:
+  output: ai_translation/%(version)s_proposals.js
+  contents:
+    - js/proposals.js

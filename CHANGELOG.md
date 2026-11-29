@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. The format
+is based on Keep a Changelog, and the project follows Semantic Versioning.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-29
+
+The first release, split out of ckanext-metadata-assistant (now ckanext-ai-metadata), with its own consumer and
+purpose in ckanext-ai-connector.
+
+### Added
+
+- **Settings from the dataset schema** (`ckanext.ai_translation.schema_file`, else scheming's schema; the block
+  `ai_translation: {level, source}`), the rules `translation_missing` and `translation_outdated`, and the validators
+  `ai_translation_state`, `ai_translation_fluent_from_core`, `ai_translation_fluent_to_core`,
+  `ai_translation_fluent_tags_strip` and `ai_translation_fluent_tags_output`. The source text is the source language's
+  box; CKAN's own field is the source only for the portal's language, or when the dataset has no multilingual field.
+- **Language codes follow one rule** (`language_codes.py`): `pt-BR` is `pt_BR`; `sv_SE` finds `sv`, and `sv` its one
+  regional variant; `pt_PT` and `pt_BR` stay two languages. Fluent's box for `pt-BR` is found for CKAN's `pt_BR`, and
+  the API's `languages` takes either spelling.
+- The command `ckan ai-translation migrate-multilingual`, the helper `ai_translation_languages`, and an example schema
+  (`ckanext.ai_translation.examples:fluent_schema.yaml`).
+- **Translation by AI, as suggestions only:** the action `ai_translation_translate_dataset` (editors of the dataset,
+  signed-in only, also where anonymous visitors may create datasets), the instruction to the AI as the runtime option
+  `ckanext.ai_translation.instructions`, and the sysadmin page `/ckan-admin/ai-translation` to edit it and try it on a
+  dataset; the page says at the top which languages it translates from and into. The default instructions ask the AI
+  to keep units of measure (an English mile is not a Swedish mil). A keyword the AI suggests holds only what CKAN saves
+  in a tag.
+- **A section of its own in the dataset form:** the translation findings for the form as it is (action
+  `ai_translation_check`), "Get translations" with editable suggestions next to the source text that are put into the
+  form, and an open proposal for the dataset. A suggestion's card shows what the language's box holds now, and whether
+  using it replaces that text or adds to it. Fields and languages are named as the page names them, by the schema's
+  label in the page's language.
+- **Background jobs and limits:** `ai_translation_job_start`, `ai_translation_job_status`, the queue `ai_translation`,
+  `ckan ai-translation worker`, and the options `ckanext.ai_translation.jobs`, `max_concurrent`, `max_per_minute`,
+  `max_jobs_per_user`, `max_per_user_per_day`, `retry_pauses`, `breaker_failures`, `breaker_seconds` and
+  `slot_wait_seconds`.
+- **Proposals for the whole catalogue:** the table `ai_translation_proposal` (migration `ai_translation_001`, `ckan db
+  upgrade -p ai_translation`), `ckan ai-translation propose`, the page `/ai-translation/proposals` where an editor
+  compares, corrects and applies or rejects them (applied as the editor, one at a time without reloading the page),
+  the sysadmin page `/ckan-admin/ai-translation/proposals`, a dashboard tab, and the setup check
+  `ckan ai-translation doctor`.
+- **More fields:** the AI can translate further multilingual text fields, turned on one at a time on the page
+  `/ckan-admin/ai-translation/fields` (runtime option `ckanext.ai_translation.translate_fields`) or with
+  `ai_translate: true` in the schema; at most 8, each text at most 5000 characters. A queued translation sends only the
+  fields still turned on when it runs; a proposal is neither offered nor applied once a further field's source text has
+  changed; a translation far longer than its source is left out.
+- **The keywords in the page's language.** On a page in a target language, the dataset page's tag row and the
+  multilingual keyword field's row (ckanext-fluent's `fluent_tags.html`; needs `ai_translation` before `fluent` in
+  `ckan.plugins`) show that language's keywords, linked to a search on them, and a facet with them stands next to
+  CKAN's tag facet. Each target language's keywords are indexed in `vocab_<field>_<language>`: rebuild the search index
+  once after installing (`ckan search-index rebuild`). The helper `ai_translation_popular_keywords` gives a theme's
+  start page the same.
+- **The translated keywords in the DCAT export:** the profile `ai_translation_keywords` for ckanext-dcat adds each
+  target language's keywords as `dcat:keyword` with their language tag, unless the dataset has `tags_translated`
+  (which ckanext-dcat exports itself).
+- The public module `ckanext/ai_translation/api.py`, version 1: `languages`, `source_language`, `findings`, `is_ready`.

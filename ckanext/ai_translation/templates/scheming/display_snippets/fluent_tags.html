@@ -1,0 +1,16 @@
+{% ckan_extends %}
+
+{#- ckanext-fluent's keyword row, linked to a search on the shown language's keywords, not on CKAN's tags (keyword_tags.py).
+    Needs ai_translation before fluent in ckan.plugins. -#}
+{% block tag_list %}
+  {%- set links = h.ai_translation_field_keywords(field.field_name, data[field.field_name]) -%}
+  {%- if links -%}
+  <ul class="tag-list">
+    {% for link in links %}
+      <li><a class="tag" href="{{ link.url }}">{{ link.name|truncate(22) }}</a></li>
+    {% endfor %}
+  </ul>
+  {%- else -%}
+  {{ super() }}
+  {%- endif -%}
+{% endblock %}

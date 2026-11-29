@@ -1,0 +1,29 @@
+# The CKAN release line under test (2.11 or 2.12); see docker-compose.test.yml and .github/workflows/test.yml.
+ARG CKAN_VERSION=2.12
+FROM ckan/ckan-base:${CKAN_VERSION}
+
+# "-e" (editable) by default. Older CKAN 2.11 images install CKAN itself with an editable finder that claims the `ckanext`
+# namespace, so an editable install of an extension is not importable there; set EXTENSION_INSTALL_FLAG to an empty string
+# for a regular install. (Not named PIP_EDITABLE: pip reads that variable itself.)
+# ckanext-scheming and ckanext-fluent: the tests of the form and of the translatable fields load them.
+ARG SCHEMING_SPEC="ckanext-scheming==3.1.0"
+ARG FLUENT_SPEC="ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz"
+# For the DCAT profile's tests (dcat_keywords.py); the extension does not need ckanext-dcat.
+ARG DCAT_SPEC="ckanext-dcat==2.4.4"
+ARG EXTENSION_INSTALL_FLAG="-e"
+
+USER root
+RUN pip install --no-cache-dir "${SCHEMING_SPEC}" "${FLUENT_SPEC}" "${DCAT_SPEC}"
+
+COPY . /srv/app/src_extensions/ckanext-ai-translation
+WORKDIR /srv/app/src_extensions/ckanext-ai-translation
+# COPY keeps the host's file modes; a file that is 0600 on someone's machine would be unreadable to the test user below.
+RUN chmod -R a+rX /srv/app/src_extensions/ckanext-ai-translation
+
+RUN pip install --no-cache-dir ${EXTENSION_INSTALL_FLAG} . && \
+    pip install --no-cache-dir -r dev-requirements.txt
+
+USER ckan
+
+ENTRYPOINT ["python", "-m", "pytest"]
+CMD ["--ckan-ini=test.ini", "-p", "no:cacheprovider", "ckanext/ai_translation/tests"]

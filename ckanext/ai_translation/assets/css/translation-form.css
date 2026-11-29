@@ -1,0 +1,15 @@
+/* The translation part of the dataset form (templates/ai_translation/snippets/form_section.html). */
+.ai-translation-form { margin: 1.5rem 0; padding: 1rem; border: 1px solid #dee2e6; border-radius: .375rem; }
+.ai-translation-form__findings { padding-left: 1.25rem; margin-bottom: .5rem; }
+.ai-translation-form__finding--error strong { color: #b02a37; }
+.ai-translation-form__finding--warning strong { color: #8a6100; }
+.ai-translation-form__heading { font-size: 1rem; margin-top: 1rem; }
+.ai-translation-form__note { font-size: .875rem; color: #6c757d; }
+.ai-translation-form__suggestion { margin-bottom: 1rem; }
+.ai-translation-form__suggestion--used { opacity: .7; }
+.ai-translation-form__compare { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: .25rem 0 .5rem; }
+@media (max-width: 767px) { .ai-translation-form__compare { grid-template-columns: 1fr; } }
+.ai-translation-form__label { display: block; font-size: .875rem; color: #495057; margin-bottom: .25rem; }
+.ai-translation-form__text { white-space: pre-wrap; padding: .375rem .75rem; background: #f8f9fa; border: 1px solid #dee2e6;
+  border-radius: .375rem; min-height: 2.5rem; }
+.ai-translation-form__used { margin-left: .5rem; font-size: .875rem; }

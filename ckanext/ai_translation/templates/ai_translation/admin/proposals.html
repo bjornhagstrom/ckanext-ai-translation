@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+
+{% block primary_content_inner %}
+  <h1>{{ _('AI translation') }}</h1>
+  {% snippet 'ai_translation/admin/_nav.html', active='proposals', ai_settings_url=ai_settings_url %}
+  {% snippet 'ai_translation/snippets/proposals_list.html', cards=cards, pager=pager, back=back %}
+{% endblock %}

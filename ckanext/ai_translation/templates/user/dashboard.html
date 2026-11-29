@@ -1,0 +1,10 @@
+{% ckan_extends %}
+
+{#- The extension's one tab on the user's dashboard: the translation proposals, for sysadmins and the editors and admins of an
+    organization, when the schema translates. -#}
+{% block dashboard_nav_links %}
+  {{ super() }}
+  {% if h.ai_translation_may_review_proposals() %}
+    {{ h.build_nav_icon('ai_translation.proposals_page', _('AI translation'), icon='language') }}
+  {% endif %}
+{% endblock %}
