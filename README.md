@@ -3,20 +3,25 @@
 AI translations of CKAN dataset metadata (title, description, keywords) into the portal's other languages, read,
 corrected and applied by an editor. Nothing is saved or published by itself.
 
-> **Status: alpha (`0.1.0`).** The first release. Split out of
+> **Status: alpha (`0.1.1`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
 ## Installation
 
 Requirements: CKAN 2.11 or 2.12 (tested on 2.11.1, the newest 2.11 and 2.12), Python 3.10 or later,
-[ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 (installed with this extension), and
-for the multilingual fields [ckanext-scheming](https://github.com/ckan/ckanext-scheming) and
+[ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 (installed with this extension, see
+below), and for the multilingual fields [ckanext-scheming](https://github.com/ckan/ckanext-scheming) and
 [ckanext-fluent](https://github.com/ckan/ckanext-fluent). ckanext-fluent's release on PyPI (1.0.0) does not load on
 CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`):
 
     pip install "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz"
     pip install ckanext-ai-translation
+
+This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3, a separate
+extension with its own plugin (`ai_connector`), settings page (`/ckan-admin/ai`) and README. It holds the AI
+connection (service, model, key, time limits, the call itself) that the AI extensions share, so the model and key
+are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-metadata, pip keeps it.
 
 Add the plugins, with `ai_translation` before `fluent` (see [Keywords on the dataset page](#keywords-on-the-dataset-page)):
 

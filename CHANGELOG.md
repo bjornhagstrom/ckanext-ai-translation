@@ -3,7 +3,12 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- The README says that ckanext-ai-connector is a separate extension with its own plugin, installed with this one or
+  kept if 0.3 is already installed, in the same words as ckanext-ai-metadata's README.
 
 ## [0.1.0] - 2026-11-29
 
