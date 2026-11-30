@@ -3,6 +3,8 @@
 AI translations of CKAN dataset metadata (title, description, keywords) into the portal's other languages, read,
 corrected and applied by an editor. Nothing is saved or published by itself.
 
+**Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
+
 > **Status: alpha (`0.1.1`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
