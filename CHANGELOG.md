@@ -3,15 +3,23 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.1.2] - 2026-12-01
 
 ### Changed
 
+- The README says, for CKAN's Docker images, to set a fixed `SECRET_KEY` in `.env` (else keys entered on the AI
+  settings page can no longer be read after a rebuild) and to run `doctor` once the container is up. In ckan-docker the worker is started inside the CKAN container.
 - The README gives one plugin order (`ai_translation fluent scheming_datasets`, as the example schema) and a complete
   configuration: ckanext-scheming 3.1.0, `scheming.dataset_schemas`, `scheming.presets` and the default language, also
   for CKAN's Docker images (in `ckan/Dockerfile`, as `ckan-sys`, with `envvars` last in `CKAN__PLUGINS`; with `envvars`
   earlier, ckanext-scheming loaded no schema, and nothing said why).
 - The example schema has a landing page field (`url`), which ckanext-ai-metadata's setup check asks for.
+- The README links a short video of the extension at the top.
+
+### Fixed
+
+- The worker command starts on CKAN 2.11 too: rq 1.16 there calls the worker's time to live `default_worker_ttl` and
+  refused `worker_ttl` ("unexpected keyword argument"). The name is now taken from the installed rq.
 
 ## [0.1.1] - 2026-11-29
 

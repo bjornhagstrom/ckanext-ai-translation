@@ -5,6 +5,20 @@ import time
 import click
 
 
+def worker_ttl(seconds):
+    """The worker's time to live as the installed rq names it: ``worker_ttl`` from rq 2 (CKAN 2.12), else
+    ``default_worker_ttl`` (rq 1.16, CKAN 2.11, which refuses ``worker_ttl``). CKAN's own Worker takes ``**kwargs``
+    and hands them to rq's, so it is rq's constructor that is asked."""
+    import inspect
+
+    import rq
+
+    names = inspect.signature(rq.Worker.__init__).parameters
+    if "worker_ttl" in names or "default_worker_ttl" not in names:
+        return {"worker_ttl": seconds}
+    return {"default_worker_ttl": seconds}
+
+
 @click.group("ai-translation", short_help="AI translation commands.")
 def ai_translation():
     pass
@@ -33,7 +47,7 @@ def worker(burst):
 
     # A short worker time to live: a worker that dies without saying so (a crash) is forgotten after a minute instead of
     # seven, and until then the page would queue requests nobody is going to run.
-    Worker([jobs.QUEUE], worker_ttl=60).work(burst=burst)
+    Worker([jobs.QUEUE], **worker_ttl(60)).work(burst=burst)
 
 
 @ai_translation.command("propose", short_help="Ask the AI for translation proposals for datasets that lack one.")

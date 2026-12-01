@@ -280,8 +280,8 @@ def test_the_worker_command_listens_on_translations_own_queue(monkeypatch):
     seen = {}
 
     class Worker:
-        def __init__(self, queues, worker_ttl):
-            seen.update(queues=queues, ttl=worker_ttl)
+        def __init__(self, queues, **ttl):   # worker_ttl or default_worker_ttl, as the installed rq names it
+            seen.update(queues=queues, ttl=next(iter(ttl.values())))
 
         def work(self, burst):
             seen["burst"] = burst
@@ -290,3 +290,22 @@ def test_the_worker_command_listens_on_translations_own_queue(monkeypatch):
     result = CliRunner().invoke(cli.ai_translation, ["worker", "--burst"])
     assert result.exit_code == 0, result.output
     assert seen == {"queues": ["ai_translation"], "ttl": 60, "burst": True}
+
+
+
+def test_the_worker_command_starts_a_real_worker_with_a_one_minute_time_to_live(monkeypatch):
+    """rq 1.16 (CKAN 2.11) refuses ``worker_ttl`` and calls it ``default_worker_ttl``; rq 2 (CKAN 2.12) has
+    ``worker_ttl``. The command must start on both (install test 2026-12-01: it crashed on 2.11). CKAN's real Worker
+    is made; only its work loop is replaced."""
+    from click.testing import CliRunner
+
+    from ckanext.ai_translation.cli import worker
+
+    seen = {}
+    monkeypatch.setattr("ckan.lib.jobs.Worker.work",
+                        lambda self, burst=False: seen.update(ttl=self.worker_ttl, burst=burst,
+                                                              queues=[q.name.split(":")[-1] for q in self.queues]))
+    result = CliRunner().invoke(worker, ["--burst"])
+    assert result.exit_code == 0, result.output
+    assert seen["ttl"] == 60 and seen["burst"] is True
+    assert sorted(seen["queues"]) == sorted(["ai_translation"])

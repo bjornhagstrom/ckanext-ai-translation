@@ -5,7 +5,7 @@ corrected and applied by an editor. Nothing is saved or published by itself.
 
 **Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
 
-> **Status: alpha (`0.1.1`).** Split out of
+> **Status: alpha (`0.1.2`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
@@ -61,7 +61,7 @@ ckanext-ai-connector's README):
 USER ckan-sys
 RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
     "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
-    "ckanext-ai-translation==0.1.1" "litellm==1.102.1"
+    "ckanext-ai-translation==0.1.2" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -80,6 +80,23 @@ plugin goes first. ckanext-scheming loads the schema when its turn comes, and if
 has not yet copied the scheming options from the environment: no schema is loaded, and nothing says why (`doctor` then
 reports that the schema has no multilingual fields). Rebuild the image and recreate the container
 (`docker compose up -d --build ckan`).
+
+**Set a fixed `SECRET_KEY`.** The image writes a new, random `SECRET_KEY` into `ckan.ini` in every new container, and
+it applies unless the environment gives one (ckanext-envvars puts that one before the file's). API keys entered on
+ckanext-ai-connector's settings page are encrypted with a key derived from it, so without a fixed one they can no longer
+be read after a rebuild (and everyone is logged out). Put a long random value in `.env`, once, and keep it:
+
+```env
+CKAN___SECRET_KEY=<a long random value>
+CKAN___WTF_CSRF_SECRET_KEY=<another long random value>
+```
+
+`doctor` reads `ckan.ini`, which the image completes while the container starts: run it once the container is up (a
+"SECRET_KEY: Missing value" right after the start means it was too early).
+
+A worker for the translations, in these images, runs inside the CKAN container:
+`docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-translation worker` (it stops when the container is recreated
+or restarted, and must then be started again).
 
 ## Where the data is
 
