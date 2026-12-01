@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+
+- The README gives one plugin order (`ai_translation fluent scheming_datasets`, as the example schema) and a complete
+  configuration: ckanext-scheming 3.1.0, `scheming.dataset_schemas`, `scheming.presets` and the default language, also
+  for CKAN's Docker images (in `ckan/Dockerfile`, as `ckan-sys`, with `envvars` last in `CKAN__PLUGINS`; with `envvars`
+  earlier, ckanext-scheming loaded no schema, and nothing said why).
+- The example schema has a landing page field (`url`), which ckanext-ai-metadata's setup check asks for.
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed

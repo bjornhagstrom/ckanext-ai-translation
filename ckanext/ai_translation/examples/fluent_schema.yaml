@@ -1,10 +1,11 @@
 # EXAMPLE dataset schema: title, description and keywords in two languages through ckanext-fluent, with the
 # translation settings ckanext-ai-translation reads. An integration example, NOT a binding metadata schema.
 #
-#   ckan.plugins           = ... ai_translation fluent scheming_datasets ...   (fluent BEFORE scheming_datasets)
+#   ckan.plugins           = ... ai_translation fluent scheming_datasets ...   (ai_translation BEFORE fluent)
 #   scheming.dataset_schemas = ckanext.ai_translation.examples:fluent_schema.yaml
 #   scheming.presets       = ckanext.scheming:presets.json ckanext.fluent:presets.json
 #   ckan.locale_default    = en
+#   (with CKAN's Docker images: see the README, "With CKAN's Docker images"; envvars last in CKAN__PLUGINS)
 #
 # then, once, for the datasets that already exist:  ckan -c $CKAN_INI ai-translation migrate-multilingual
 # The validators named ai_translation_* come from this extension, so its plugin must be loaded.
@@ -71,6 +72,12 @@ dataset_fields:
 - field_name: owner_org
   label: {en: Organization, sv: Organisation}
   preset: dataset_organization
+
+# The landing page: what ckanext-ai-metadata, if installed, has most to go on. With no field marked field_level,
+# it counts tag_string and url as recommended.
+- field_name: url
+  label: {en: Landing page, sv: Landningssida}
+  display_snippet: link.html
 
 # Hidden: which source text each translation was last updated against (a checksum per field and language), kept by
 # the ai_translation_state validator for the rule translation_outdated. It also holds the translation settings, in

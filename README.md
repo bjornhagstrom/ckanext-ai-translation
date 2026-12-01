@@ -15,8 +15,9 @@ Requirements: CKAN 2.11 or 2.12 (tested on 2.11.1, the newest 2.11 and 2.12), Py
 [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 (installed with this extension, see
 below), and for the multilingual fields [ckanext-scheming](https://github.com/ckan/ckanext-scheming) and
 [ckanext-fluent](https://github.com/ckan/ckanext-fluent). ckanext-fluent's release on PyPI (1.0.0) does not load on
-CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`):
+CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`, and ckanext-scheming 3.1.0):
 
+    pip install "ckanext-scheming==3.1.0"
     pip install "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz"
     pip install ckanext-ai-translation
 
@@ -25,9 +26,17 @@ extension with its own plugin (`ai_connector`), settings page (`/ckan-admin/ai`)
 connection (service, model, key, time limits, the call itself) that the AI extensions share, so the model and key
 are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-metadata, pip keeps it.
 
-Add the plugins, with `ai_translation` before `fluent` (see [Keywords on the dataset page](#keywords-on-the-dataset-page)):
+Then configure the plugins, a dataset schema with multilingual fields, the presets and the languages. Without a schema
+there is nothing to translate. A minimal, complete configuration with the [example schema](#schema-validators-and-command):
 
-    ckan.plugins = … ai_connector ai_translation scheming_datasets fluent …
+```ini
+ckan.plugins = … ai_connector ai_translation fluent scheming_datasets …
+scheming.dataset_schemas = ckanext.ai_translation.examples:fluent_schema.yaml
+scheming.presets = ckanext.scheming:presets.json ckanext.fluent:presets.json
+ckan.locale_default = en
+```
+
+`ai_translation` must come before `fluent` (see [Keywords on the dataset page](#keywords-on-the-dataset-page)).
 
 Then create the table of proposals, rebuild the search index once (for the keywords in each language), and check the
 setup:
@@ -36,8 +45,41 @@ setup:
     ckan -c $CKAN_INI search-index rebuild
     ckan -c $CKAN_INI ai-translation doctor
 
+(CKAN's Docker images run `db upgrade` for the plugins when the container starts, so there the first command only
+confirms.)
+
 The AI connection (service, model and key) is set on ckanext-ai-connector's page `/ckan-admin/ai`. A worker for the
 background jobs is optional (see [Background jobs and limits](#background-jobs-and-limits)).
+
+### With CKAN's Docker images
+
+In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `ckan/Dockerfile`. The image runs as the
+user `ckan`, but its Python packages belong to `ckan-sys`, so switch user for the install (pin LiteLLM too, see
+ckanext-ai-connector's README):
+
+```dockerfile
+USER ckan-sys
+RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
+    "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
+    "ckanext-ai-translation==0.1.1" "litellm==1.102.1"
+USER ckan
+```
+
+The configuration goes in `.env`, where an option that does not begin with `CKAN` gets the prefix `CKAN___`
+([ckanext-envvars](https://github.com/okfn/ckanext-envvars)):
+
+```env
+CKAN__PLUGINS="image_view text_view datatables_view datastore datapusher ai_connector ai_translation fluent scheming_datasets envvars"
+CKAN___SCHEMING__DATASET_SCHEMAS=ckanext.ai_translation.examples:fluent_schema.yaml
+CKAN___SCHEMING__PRESETS=ckanext.scheming:presets.json ckanext.fluent:presets.json
+CKAN__LOCALE_DEFAULT=en
+```
+
+**Keep `envvars` last in `CKAN__PLUGINS`.** CKAN lets the plugins read the configuration in reverse order, so the last
+plugin goes first. ckanext-scheming loads the schema when its turn comes, and if `envvars` comes earlier in the list, it
+has not yet copied the scheming options from the environment: no schema is loaded, and nothing says why (`doctor` then
+reports that the schema has no multilingual fields). Rebuild the image and recreate the container
+(`docker compose up -d --build ckan`).
 
 ## Where the data is
 
