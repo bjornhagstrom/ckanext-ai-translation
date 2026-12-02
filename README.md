@@ -5,7 +5,7 @@ corrected and applied by an editor. Nothing is saved or published by itself.
 
 **Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
 
-> **Status: alpha (`0.1.2`).** Split out of
+> **Status: alpha (`0.1.3`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
@@ -15,7 +15,8 @@ Requirements: CKAN 2.11 or 2.12 (tested on 2.11.1, the newest 2.11 and 2.12), Py
 [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 (installed with this extension, see
 below), and for the multilingual fields [ckanext-scheming](https://github.com/ckan/ckanext-scheming) and
 [ckanext-fluent](https://github.com/ckan/ckanext-fluent). ckanext-fluent's release on PyPI (1.0.0) does not load on
-CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`, and ckanext-scheming 3.1.0):
+CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`, and ckanext-scheming 3.1.0; pip
+shows that commit as version 1.0.0, the same number as the release on PyPI that does not work):
 
     pip install "ckanext-scheming==3.1.0"
     pip install "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz"
@@ -27,7 +28,7 @@ connection (service, model, key, time limits, the call itself) that the AI exten
 are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-metadata, pip keeps it.
 
 Then configure the plugins, a dataset schema with multilingual fields, the presets and the languages. Without a schema
-there is nothing to translate. A minimal, complete configuration with the [example schema](#schema-validators-and-command):
+there is nothing to translate. A minimal configuration with the [example schema](#schema-validators-and-command):
 
 ```ini
 ckan.plugins = … ai_connector ai_translation fluent scheming_datasets …
@@ -36,7 +37,14 @@ scheming.presets = ckanext.scheming:presets.json ckanext.fluent:presets.json
 ckan.locale_default = en
 ```
 
-`ai_translation` must come before `fluent` (see [Keywords on the dataset page](#keywords-on-the-dataset-page)).
+`ai_translation` must come before `fluent` (see [Keywords on the dataset page](#keywords-on-the-dataset-page)). With
+ckanext-ai-metadata too: `ckan.plugins = … ai_connector ai_metadata ai_translation fluent scheming_datasets …`.
+
+**The example schema holds only what this extension needs** (title, description and keywords in two languages, the
+landing page and the translation state); it is not a schema for a portal. ckanext-scheming builds the form from the
+schema, and CKAN empties its own fields that the form does not send when a dataset is saved there: with the example as
+it is, the licence, version, author and maintainer of an existing dataset are lost at its first save in the form. Put
+the fields your portal uses in your own schema, and add the translation settings to it.
 
 Then create the table of proposals, rebuild the search index once (for the keywords in each language), and check the
 setup:
@@ -53,15 +61,15 @@ background jobs is optional (see [Background jobs and limits](#background-jobs-a
 
 ### With CKAN's Docker images
 
-In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `ckan/Dockerfile`. The image runs as the
-user `ckan`, but its Python packages belong to `ckan-sys`, so switch user for the install (pin LiteLLM too, see
-ckanext-ai-connector's README):
+In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `ckan/Dockerfile`, anywhere after its
+`FROM` line (the end of the file is fine). The image runs as the user `ckan`, but its Python packages belong to
+`ckan-sys`, so switch user for the install (pin LiteLLM too, see ckanext-ai-connector's README):
 
 ```dockerfile
 USER ckan-sys
 RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
     "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
-    "ckanext-ai-translation==0.1.2" "litellm==1.102.1"
+    "ckanext-ai-translation==0.1.3" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -94,9 +102,20 @@ CKAN___WTF_CSRF_SECRET_KEY=<another long random value>
 `doctor` reads `ckan.ini`, which the image completes while the container starts: run it once the container is up (a
 "SECRET_KEY: Missing value" right after the start means it was too early).
 
-A worker for the translations, in these images, runs inside the CKAN container:
-`docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-translation worker` (it stops when the container is recreated
-or restarted, and must then be started again).
+A worker for the translations, in these images, runs inside the CKAN container. Let the container start it: ckan-docker
+copies the files in `ckan/docker-entrypoint.d/` into the image and runs each `*.sh` there just before the web server.
+Add a file such as `ckan/docker-entrypoint.d/20_ai_workers.sh` and rebuild (`docker compose up -d --build ckan`):
+
+```sh
+# The AI workers, started with CKAN in every new container; each is started again if it stops.
+(while true; do ckan -c "$CKAN_INI" ai-translation worker || true; sleep 5; done) &
+# With ckanext-ai-metadata too:
+(while true; do ckan -c "$CKAN_INI" ai-metadata worker || true; sleep 5; done) &
+```
+
+The workers write to `docker compose logs ckan`; a worker that cannot start (its plugin not in `CKAN__PLUGINS`, say)
+shows there as the same error every five seconds. To stop them, remove the file and rebuild. To try one without rebuilding: `docker compose exec -d ckan ckan -c /srv/app/ckan.ini ai-translation worker` (it
+stops with the container).
 
 ## Where the data is
 
@@ -118,7 +137,8 @@ translation is reported (`level`; a settings field gives a level per language in
 `translation_outdated` follow from it.
 
 For ckanext-fluent fields the extension registers `ai_translation_fluent_from_core`, `ai_translation_fluent_to_core`,
-`ai_translation_fluent_tags_strip` and `ai_translation_fluent_tags_output`. A complete example is
+`ai_translation_fluent_tags_strip` and `ai_translation_fluent_tags_output`. An example with only the fields this
+extension needs (see the warning under [Installation](#installation)) is
 [fluent_schema.yaml](ckanext/ai_translation/examples/fluent_schema.yaml)
 (`scheming.dataset_schemas = ckanext.ai_translation.examples:fluent_schema.yaml`). After adding the multilingual fields
 to a schema, `ckan -c $CKAN_INI ai-translation migrate-multilingual` copies existing titles and descriptions into them

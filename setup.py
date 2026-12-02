@@ -19,7 +19,7 @@ def long_description():
 
 setup(
     name="ckanext-ai-translation",
-    version="0.1.2",
+    version="0.1.3",
     description="AI translations of CKAN dataset metadata into the portal's languages, read and applied by an editor",
     long_description=long_description(),
     long_description_content_type="text/markdown",

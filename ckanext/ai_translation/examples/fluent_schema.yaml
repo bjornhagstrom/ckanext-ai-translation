@@ -1,5 +1,8 @@
 # EXAMPLE dataset schema: title, description and keywords in two languages through ckanext-fluent, with the
 # translation settings ckanext-ai-translation reads. An integration example, NOT a binding metadata schema.
+# It has only the fields this extension needs. CKAN empties its own fields that the form does not send when a dataset
+# is saved in the form: with this schema as it is, a dataset's licence, version, author and maintainer are lost.
+# Put the fields your portal uses in your own schema.
 #
 #   ckan.plugins           = ... ai_translation fluent scheming_datasets ...   (ai_translation BEFORE fluent)
 #   scheming.dataset_schemas = ckanext.ai_translation.examples:fluent_schema.yaml

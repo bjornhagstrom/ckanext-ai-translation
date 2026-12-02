@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.1.3] - 2026-12-02
+
+### Changed
+
+- The README and the example schema say that the example holds only the fields this extension needs: CKAN empties its
+  own fields that the form does not send, so with the example as it is a dataset's licence, version, author and
+  maintainer are lost at its first save in the form. The README no longer calls the configuration complete.
+- The README gives the plugin order with ckanext-ai-metadata too, says that pip shows ckanext-fluent's commit
+  `eb5581a` as 1.0.0, and where the install lines go in ckan-docker's `ckan/Dockerfile`.
+- The README starts the worker in ckan-docker from a file in `ckan/docker-entrypoint.d/`, so it starts with every new
+  container (also after a rebuild) and again if it stops; `docker compose exec` is left for a quick try.
+
 ## [0.1.2] - 2026-12-01
 
 ### Changed
