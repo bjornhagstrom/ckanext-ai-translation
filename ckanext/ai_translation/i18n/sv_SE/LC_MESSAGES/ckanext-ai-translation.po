@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-24 13:20+0100\n"
+"POT-Creation-Date: 2026-12-02 15:51+0000\n"
 "PO-Revision-Date: 2026-11-22 00:51+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv_SE\n"
@@ -22,20 +22,20 @@ msgstr ""
 msgid "Sign in to ask for translations."
 msgstr "Logga in för att be om översättningar."
 
-#: ckanext/ai_translation/actions.py:165
+#: ckanext/ai_translation/actions.py:168
 msgid "The metadata schema names no fields to translate."
 msgstr "Metadataschemat anger inga fält att översätta."
 
-#: ckanext/ai_translation/actions.py:171
+#: ckanext/ai_translation/actions.py:174
 msgid "None of the requested languages is a target language."
 msgstr "Inget av de begärda språken är ett målspråk."
 
-#: ckanext/ai_translation/actions.py:184
+#: ckanext/ai_translation/actions.py:187
 #, python-brace-format
 msgid "'{field}' is longer than {count} characters, and is not sent to the AI."
 msgstr "'{field}' är längre än {count} tecken och skickas inte till AI:n."
 
-#: ckanext/ai_translation/actions.py:187
+#: ckanext/ai_translation/actions.py:190
 #, python-brace-format
 msgid "There is no text in {language} to translate yet."
 msgstr "Det finns ingen text på {language} att översätta ännu."
@@ -165,64 +165,89 @@ msgstr "Rätta listan på sidan AI-översättning, Fler fält."
 msgid "Background work"
 msgstr "Bakgrundsarbete"
 
-#: ckanext/ai_translation/checks.py:99
+#: ckanext/ai_translation/checks.py:100
 msgid "Redis is not reachable, so AI requests run in the page."
 msgstr "Redis går inte att nå, så AI-förfrågningar körs i sidan."
 
-#: ckanext/ai_translation/checks.py:100
+#: ckanext/ai_translation/checks.py:101
 msgid "Check CKAN's Redis settings."
 msgstr "Kontrollera CKAN:s Redis-inställningar."
 
-#: ckanext/ai_translation/checks.py:109
+#: ckanext/ai_translation/checks.py:110
 msgid "Requests are queued but no worker is listening."
 msgstr "Förfrågningar köas men ingen bakgrundsprocess lyssnar."
 
-#: ckanext/ai_translation/checks.py:111
+#: ckanext/ai_translation/checks.py:112
 #, python-format
 msgid "%d worker(s) listening, %d request(s) waiting, %d call(s) in progress."
 msgstr "%d bakgrundsprocesser lyssnar, %d förfrågningar väntar, %d anrop pågår."
 
-#: ckanext/ai_translation/checks.py:113
+#: ckanext/ai_translation/checks.py:114
+#, python-format
+msgid ""
+"The worker that has been silent longest showed a sign of life %(seconds)d"
+" s ago; one silent for more than %(limit)d s counts as gone, so a worker "
+"that died without saying so (with its container, say) is still counted "
+"until then."
+msgstr ""
+"Den bakgrundsprocess som har varit tyst längst gav livstecken för "
+"%(seconds)d s sedan; en som har varit tyst i mer än %(limit)d s räknas som "
+"borta, så en som dog utan att säga till (med sin container, till exempel) "
+"räknas tills dess."
+
+#: ckanext/ai_translation/checks.py:119
+msgid ""
+"A worker beats about every 45 s, so one silent this long has probably "
+"stopped."
+msgstr ""
+"En bakgrundsprocess ger livstecken ungefär var 45:e sekund, så en som har "
+"varit tyst så länge har troligen stannat."
+
+#: ckanext/ai_translation/checks.py:121
+msgid "If it has, start it again: ckan -c $CKAN_INI ai-translation worker"
+msgstr "Starta den i så fall igen: ckan -c $CKAN_INI ai-translation worker"
+
+#: ckanext/ai_translation/checks.py:123
 msgid "the AI service limited us"
 msgstr "AI-tjänsten begränsade oss"
 
-#: ckanext/ai_translation/checks.py:113
+#: ckanext/ai_translation/checks.py:123
 msgid "the AI service stopped answering"
 msgstr "AI-tjänsten slutade svara"
 
-#: ckanext/ai_translation/checks.py:114
+#: ckanext/ai_translation/checks.py:124
 msgid "requests waited too long for a free place"
 msgstr "förfrågningar väntade för länge på en ledig plats"
 
-#: ckanext/ai_translation/checks.py:114
+#: ckanext/ai_translation/checks.py:124
 msgid "a person reached their limit"
 msgstr "en person nådde sin gräns"
 
-#: ckanext/ai_translation/checks.py:116
+#: ckanext/ai_translation/checks.py:126
 #, python-format
 msgid "Limits reached today (%s)."
 msgstr "Gränser som nåtts i dag (%s)."
 
-#: ckanext/ai_translation/checks.py:117
+#: ckanext/ai_translation/checks.py:127
 msgid "If this is common, use a stronger AI model or plan, or raise the limits."
 msgstr ""
 "Om det är vanligt: använd en starkare AI-modell eller ett bättre "
 "abonnemang, eller höj gränserna."
 
-#: ckanext/ai_translation/checks.py:119
+#: ckanext/ai_translation/checks.py:129
 msgid "Off: AI requests run in the page."
 msgstr "Av: AI-förfrågningar körs i sidan."
 
-#: ckanext/ai_translation/jobs.py:61 ckanext/ai_translation/jobs.py:73
-#: ckanext/ai_translation/jobs.py:189
+#: ckanext/ai_translation/jobs.py:62 ckanext/ai_translation/jobs.py:74
+#: ckanext/ai_translation/jobs.py:198
 msgid "The AI request failed."
 msgstr "AI-anropet misslyckades."
 
-#: ckanext/ai_translation/jobs.py:178 ckanext/ai_translation/jobs.py:181
+#: ckanext/ai_translation/jobs.py:187 ckanext/ai_translation/jobs.py:190
 msgid "The AI request is no longer there. Start it again."
 msgstr "AI-anropet finns inte kvar. Starta det igen."
 
-#: ckanext/ai_translation/jobs.py:191
+#: ckanext/ai_translation/jobs.py:200
 msgid "The AI request did not finish. Try again."
 msgstr "AI-anropet blev inte klart. Försök igen."
 
@@ -290,17 +315,17 @@ msgstr ""
 msgid "The dataset could not be saved: {message}"
 msgstr "Datamängden kunde inte sparas: {message}"
 
-#: ckanext/ai_translation/rules.py:155
+#: ckanext/ai_translation/rules.py:168
 #, python-brace-format
 msgid "'{field}' has no version in {language}. It is required."
 msgstr "'{field}' saknar version på {language}. Den är obligatorisk."
 
-#: ckanext/ai_translation/rules.py:157
+#: ckanext/ai_translation/rules.py:170
 #, python-brace-format
 msgid "'{field}' has no version in {language}. It is recommended."
 msgstr "'{field}' saknar version på {language}. Den rekommenderas."
 
-#: ckanext/ai_translation/rules.py:165
+#: ckanext/ai_translation/rules.py:178
 #, python-brace-format
 msgid ""
 "'{field}' has changed since the version in {language} was last updated. "
@@ -319,59 +344,59 @@ msgstr "Håll instruktionerna under {count} tecken."
 msgid "Not a field name: {name}"
 msgstr "Inte ett fältnamn: {name}"
 
-#: ckanext/ai_translation/views.py:50 ckanext/ai_translation/views.py:101
-#: ckanext/ai_translation/views.py:176 ckanext/ai_translation/views.py:195
-#: ckanext/ai_translation/views.py:235
+#: ckanext/ai_translation/views.py:60 ckanext/ai_translation/views.py:112
+#: ckanext/ai_translation/views.py:187 ckanext/ai_translation/views.py:208
+#: ckanext/ai_translation/views.py:251
 msgid "Not authorized."
 msgstr "Saknar behörighet."
 
-#: ckanext/ai_translation/views.py:58
+#: ckanext/ai_translation/views.py:68
 msgid "The default instruction applies again."
 msgstr "Standardinstruktionen gäller igen."
 
-#: ckanext/ai_translation/views.py:67
+#: ckanext/ai_translation/views.py:77
 msgid "Dataset not found."
 msgstr "Datamängden hittades inte."
 
-#: ckanext/ai_translation/views.py:79
+#: ckanext/ai_translation/views.py:89
 msgid "The instruction is saved and applies now."
 msgstr "Instruktionen är sparad och gäller nu."
 
-#: ckanext/ai_translation/views.py:106
+#: ckanext/ai_translation/views.py:117
 msgid "The server's setting applies again."
 msgstr "Serverns inställning gäller igen."
 
-#: ckanext/ai_translation/views.py:122
+#: ckanext/ai_translation/views.py:133
 #, python-brace-format
 msgid "Tick at most {count} fields."
 msgstr "Kryssa i högst {count} fält."
 
-#: ckanext/ai_translation/views.py:127
+#: ckanext/ai_translation/views.py:138
 msgid "Saved. It applies now."
 msgstr "Sparat. Det gäller nu."
 
-#: ckanext/ai_translation/views.py:139
+#: ckanext/ai_translation/views.py:150
 msgid "a list, translated from the keywords"
 msgstr "en lista, som översätts från nyckelorden"
 
-#: ckanext/ai_translation/views.py:244
+#: ckanext/ai_translation/views.py:260
 msgid "Tick “I have read this and it can be applied” first, then apply."
 msgstr ""
 "Kryssa i ”Jag har läst det här och det kan tillämpas” först, och tillämpa"
 " sedan."
 
-#: ckanext/ai_translation/views.py:250 ckanext/ai_translation/views.py:253
+#: ckanext/ai_translation/views.py:266 ckanext/ai_translation/views.py:269
 msgid "Choose at least one proposal."
 msgstr "Välj minst ett förslag."
 
-#: ckanext/ai_translation/views.py:268
+#: ckanext/ai_translation/views.py:284
 #, python-brace-format
 msgid "{count} translation applied."
 msgid_plural "{count} translations applied."
 msgstr[0] "{count} översättning tillämpad."
 msgstr[1] "{count} översättningar tillämpade."
 
-#: ckanext/ai_translation/views.py:271
+#: ckanext/ai_translation/views.py:287
 #, python-brace-format
 msgid "{count} proposal rejected."
 msgid_plural "{count} proposals rejected."
@@ -382,7 +407,7 @@ msgstr[1] "{count} förslag avvisade."
 #: ckanext/ai_translation/templates/ai_translation/proposals.html:6
 #: ckanext/ai_translation/templates/ai_translation/proposals.html:7
 #: ckanext/ai_translation/templates/ai_translation/proposals.html:9
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:64
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:65
 msgid "Translation proposals"
 msgstr "Översättningsförslag"
 
@@ -491,7 +516,7 @@ msgstr ""
 "markerar med ai_translate (inga, om det inte markerar några)."
 
 #: ckanext/ai_translation/templates/ai_translation/admin/fields.html:50
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:74
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:78
 msgid "Save"
 msgstr "Spara"
 
@@ -504,19 +529,29 @@ msgid "Use the server defaults"
 msgstr "Använd serverns inställningar"
 
 #: ckanext/ai_translation/templates/ai_translation/admin/settings.html:8
+#, python-brace-format
+msgid "Translates from {source} into {targets}."
+msgstr "Översätter från {source} till {targets}."
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:8
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:49
+msgid "and"
+msgstr "och"
+
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:12
 msgid "The AI cannot translate yet, so this instruction is not used:"
 msgstr "AI:n kan inte översätta än, så den här instruktionen används inte:"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:9
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:12
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:13
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:16
 msgid "AI settings"
 msgstr "AI-inställningar"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:12
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:16
 msgid "The model that translates is chosen on the page"
 msgstr "Modellen som översätter väljs på sidan"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:15
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:19
 #, python-brace-format
 msgid ""
 "This is the whole instruction to the AI for a translation. The text here "
@@ -533,7 +568,7 @@ msgstr ""
 " texterna som ska översättas: titeln, beskrivningen och nyckelorden, och "
 "de fler fält som är påslagna under Fler fält."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:16
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:20
 msgid ""
 "The built-in part is in English, which the AI follows best. Your own text"
 " can be in any language."
@@ -541,48 +576,48 @@ msgstr ""
 "Den inbyggda delen är på engelska, som AI:n följer bäst. En egen text kan"
 " vara på valfritt språk."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:18
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:22
 msgid ""
 "Sent with every translation as well, per language, from the metadata "
 "schema:"
 msgstr "Med varje översättning skickas också, per språk, från metadataschemat:"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:22
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:26
 msgid "no instructions"
 msgstr "inga instruktioner"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:22
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:26
 #, python-format
 msgid "a glossary of %(count)s term"
 msgid_plural "a glossary of %(count)s terms"
 msgstr[0] "en ordlista med %(count)s term"
 msgstr[1] "en ordlista med %(count)s termer"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:26
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:30
 msgid "The metadata schema names no languages to translate into."
 msgstr "Metadataschemat anger inga språk att översätta till."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:32
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:36
 msgid "The instruction to the AI"
 msgstr "Instruktionen till AI:n"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:33
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:37
 msgid "Now:"
 msgstr "Nu:"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:38
 msgid "empty: the AI gets no instruction"
 msgstr "tom: AI:n får ingen instruktion"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:38
 msgid "changed on this page"
 msgstr "ändrad på den här sidan"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:34
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:38
 msgid "the default text is used"
 msgstr "standardtexten används"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:38
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:42
 msgid ""
 "Emptying the field sends the AI no instruction at all. “Use the default "
 "text” brings our default back."
@@ -590,15 +625,15 @@ msgstr ""
 "Töms fältet får AI:n ingen instruktion alls. ”Använd standardtexten” ger "
 "tillbaka vår standardtext."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:40
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:44
 msgid "Show the default text"
 msgstr "Visa standardtexten"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:43
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:47
 msgid "Try on a dataset"
 msgstr "Prova på en datamängd"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:44
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:48
 msgid ""
 "Runs the AI with the text in the form, without saving it. Nothing in the "
 "dataset changes."
@@ -606,45 +641,41 @@ msgstr ""
 "Kör AI:n med texten i formuläret, utan att spara den. Inget i datamängden"
 " ändras."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:45
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:49
 #, python-brace-format
 msgid "It translates into {languages}. This can take up to a minute."
 msgstr "Den översätter till {languages}. Det kan ta upp till en minut."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:45
-msgid "and"
-msgstr "och"
-
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:48
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:52
 msgid "Dataset"
 msgstr "Datamängd"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:49
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:53
 msgid "Type part of a dataset's title or name"
 msgstr "Skriv en del av en datamängds titel eller namn"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:54
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:58
 msgid "Translating… this can take up to a minute"
 msgstr "Översätter… det kan ta upp till en minut"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:55
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:59
 msgid "Try the translation"
 msgstr "Prova översättningen"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:62
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:66
 msgid "Trial with the text in the form (nothing is saved)"
 msgstr "Prov med texten i formuläret (inget sparas)"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:67
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:71
 msgid "Nothing to translate in this dataset."
 msgstr "Det finns inget att översätta i den här datamängden."
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:81
+#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:85
 msgid "Use the default text"
 msgstr "Använd standardtexten"
 
 #: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:14
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:57
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:58
 msgid "No translation is missing or out of date."
 msgstr "Ingen översättning saknas eller är inaktuell."
 
@@ -735,7 +766,9 @@ msgstr "Nu i formuläret, ersätts när du använder förslaget: {text}"
 #: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:33
 #, python-brace-format
 msgid "Now in the form: {text}. Using the suggestion adds its keywords to these."
-msgstr "Nu i formuläret: {text}. Använder du förslaget läggs dess nyckelord till dessa."
+msgstr ""
+"Nu i formuläret: {text}. Använder du förslaget läggs dess nyckelord till "
+"dessa."
 
 #: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:34
 #, python-brace-format
@@ -767,11 +800,11 @@ msgstr "Förslaget är tomt. Skriv en text, eller låt fältet vara som det är.
 msgid "The form has no field for this translation."
 msgstr "Formuläret har inget fält för den här översättningen."
 
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:47
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:48
 msgid "Translations"
 msgstr "Översättningar"
 
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:48
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:49
 #, python-brace-format
 msgid ""
 "The title, description and keywords are written in {source} and "
@@ -784,7 +817,7 @@ msgstr ""
 " läser och redigerar varje förslag, och inget sparas förrän du sparar "
 "datamängden."
 
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:63
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:64
 #, python-brace-format
 msgid ""
 "There is a translation proposal for this dataset from {date}. Use it "
@@ -793,11 +826,11 @@ msgstr ""
 "Det finns ett översättningsförslag för den här datamängden från {date}. "
 "Använd det här, eller ta ställning till det på sidan med förslag."
 
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:69
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:70
 msgid "Get translations"
 msgstr "Hämta översättningar"
 
-#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:72
+#: ckanext/ai_translation/templates/ai_translation/snippets/form_section.html:73
 msgid "Translation proposals for your datasets"
 msgstr "Översättningsförslag för dina datamängder"
 
@@ -851,7 +884,3 @@ msgstr "Jag har läst det här och det kan tillämpas"
 msgid "Apply the ticked proposals"
 msgstr "Tillämpa de ikryssade förslagen"
 
-#: ckanext/ai_translation/templates/ai_translation/admin/settings.html:8
-#, python-brace-format
-msgid "Translates from {source} into {targets}."
-msgstr "Översätter från {source} till {targets}."

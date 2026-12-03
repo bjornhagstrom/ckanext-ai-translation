@@ -486,12 +486,26 @@ def test_the_check_reports_the_workers_and_the_limits_reached_today(monkeypatch)
     monkeypatch.setattr(limits, "connection", lambda: object())
     monkeypatch.setattr(limits, "hits_today", lambda redis: {"rate_limited": 2})
     monkeypatch.setattr(limits, "in_use", lambda redis: 1)
-    monkeypatch.setattr(jobs, "workers_listening", lambda queue_name=jobs.QUEUE: 1)
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [10])
     monkeypatch.setattr("ckan.lib.jobs.get_queue", lambda name: [])
     background = _by_key()["background"]
     assert background["status"] == checks.WARN and "rate_limited" not in background["detail"]
-    assert "Limits reached today" in background["detail"]
-    monkeypatch.setattr(jobs, "workers_listening", lambda queue_name=jobs.QUEUE: 0)
+    assert "Limits reached today" in background["detail"] and "10 s ago" in background["detail"]
+    monkeypatch.setattr(limits, "hits_today", lambda redis: {})
+    assert _by_key()["background"]["status"] == checks.OK
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [10, 75])   # one missed a beat
+    background = _by_key()["background"]
+    assert background["status"] == checks.WARN and "probably stopped" in background["detail"]
+    monkeypatch.setattr(limits, "hits_today", lambda redis: {"busy": 1})
+    background = _by_key()["background"]   # the limits are not hidden by it
+    assert "probably stopped" in background["detail"] and "Limits reached today" in background["detail"]
+    monkeypatch.setattr(limits, "hits_today", lambda redis: {})
+    monkeypatch.setattr(jobs, "mode", lambda: "off")
+    background = _by_key()["background"]   # off: requests run in the page, a worker does not matter
+    assert background["status"] == checks.OK and "Off" in background["detail"]
+    monkeypatch.setattr(jobs, "mode", lambda: "auto")
+    monkeypatch.setattr(limits, "hits_today", lambda redis: {"rate_limited": 2})
+    monkeypatch.setattr(jobs, "worker_silences", lambda queue_name=jobs.QUEUE: [])
     monkeypatch.setattr(jobs, "mode", lambda: "on")
     background = _by_key()["background"]
     assert background["status"] == checks.ERROR and "ai-translation worker" in background["fix"]

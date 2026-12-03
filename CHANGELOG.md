@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.1.4] - 2026-12-03
+
+### Changed
+
+- `doctor` says how long ago the worker silent longest showed a sign of life, and that a worker
+  counts as gone after more than 90 s of silence; one silent for more than 60 s is a note that it has probably stopped.
+  A worker in a container that was just replaced was counted as listening without a word.
+
 ## [0.1.3] - 2026-12-02
 
 ### Changed

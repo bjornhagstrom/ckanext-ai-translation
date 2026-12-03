@@ -93,7 +93,8 @@ def _background():
     title = _("Background work")
     try:
         setting = jobs.mode()
-        workers = jobs.workers_listening()
+        silences = jobs.worker_silences()
+        workers = len(silences)
         redis = limits.connection()
         if redis is None:
             return _check("background", WARN, title, _("Redis is not reachable, so AI requests run in the page."),
@@ -109,11 +110,22 @@ def _background():
         return _check("background", ERROR, title, _("Requests are queued but no worker is listening."),
                       "ckan -c $CKAN_INI ai-translation worker")
     detail = _("%d worker(s) listening, %d request(s) waiting, %d call(s) in progress.") % (workers, waiting, busy)
+    if silences and setting != "off":
+        detail += " " + (_("The worker that has been silent longest showed a sign of life %(seconds)d s ago; one silent "
+                           "for more than %(limit)d s counts as gone, so a worker that died without saying so (with its "
+                           "container, say) is still counted until then.")
+                         % {"seconds": max(silences), "limit": jobs.ALIVE_SECONDS})
     if hits:
         names = {"rate_limited": _("the AI service limited us"), "breaker_opened": _("the AI service stopped answering"),
                  "busy": _("requests waited too long for a free place"), "user_quota": _("a person reached their limit")}
         what = ", ".join("%s: %d" % (names.get(k, k), n) for k, n in sorted(hits.items()))
-        return _check("background", WARN, title, detail + " " + _("Limits reached today (%s).") % what,
+        detail += " " + _("Limits reached today (%s).") % what
+    if silences and max(silences) > jobs.STALE_SECONDS and setting != "off":
+        return _check("background", WARN, title, detail + " " + _("A worker beats about every 45 s, so one silent "
+                                                                    "this long has probably stopped."),
+                      _("If it has, start it again: ckan -c $CKAN_INI ai-translation worker"))
+    if hits:
+        return _check("background", WARN, title, detail,
                       _("If this is common, use a stronger AI model or plan, or raise the limits."))
     if setting == "off":
         return _check("background", OK, title, _("Off: AI requests run in the page."))

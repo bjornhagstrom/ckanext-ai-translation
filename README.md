@@ -5,7 +5,7 @@ corrected and applied by an editor. Nothing is saved or published by itself.
 
 **Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
 
-> **Status: alpha (`0.1.3`).** Split out of
+> **Status: alpha (`0.1.4`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
@@ -69,7 +69,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `
 USER ckan-sys
 RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
     "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
-    "ckanext-ai-translation==0.1.3" "litellm==1.102.1"
+    "ckanext-ai-translation==0.1.4" "litellm==1.102.1"
 USER ckan
 ```
 
@@ -281,7 +281,9 @@ else run in the web request), `on` or `off`. With Redis, limits hold across all 
 `ai_translation:*`, separate from any other extension's): `max_concurrent` (4), `max_per_minute` (0 = none),
 `max_jobs_per_user` (3), `max_per_user_per_day` (0), `breaker_failures` (5) and `breaker_seconds` (30),
 `slot_wait_seconds` (120) and `retry_pauses` (`5 15 45`), each under `ckanext.ai_translation.`. Without Redis
-translation still works, without limits.
+translation still works, without limits. `doctor` says how long ago the worker silent longest showed a sign of life: a
+worker counts as gone after more than 90 s of silence, so one that died with its container is still counted until then,
+and one silent for more than 60 s (it beats about every 45 s) is noted as probably stopped.
 
 ## For other extensions
 

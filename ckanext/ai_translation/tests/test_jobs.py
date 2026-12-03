@@ -253,6 +253,7 @@ def test_a_worker_that_stopped_beating_is_not_counted(monkeypatch):
     monkeypatch.setattr(rq.Worker, "all", classmethod(
         lambda cls, queue=None: [SimpleNamespace(last_heartbeat=b) for b in beats]))
     assert jobs.workers_listening() == 1
+    assert jobs.worker_silences() == [20]
 
 
 def test_inside_a_web_request_a_busy_service_is_an_error_not_a_wait(fake):

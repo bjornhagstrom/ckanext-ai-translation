@@ -25,6 +25,7 @@ QUEUE = "ai_translation"
 JOB_TIMEOUT = 300  # seconds a job may run
 RESULT_TTL = 900  # seconds the answer waits to be fetched
 ALIVE_SECONDS = 90  # our worker beats every ~45 s (worker_ttl=60); one silent for longer has died
+STALE_SECONDS = 60  # one silent for longer has missed a beat: probably stopped, though still counted
 
 
 # -- running a spec (in the web request without a worker, else in the worker) ----------------------------------------
@@ -83,9 +84,11 @@ def mode():
     return value if value in ("auto", "on", "off") else "auto"
 
 
-def workers_listening(queue_name=QUEUE):
-    """How many job workers listen on the queue and have shown a sign of life lately (0 without Redis).
+def worker_silences(queue_name=QUEUE):
+    """Seconds since each listening job worker last showed a sign of life ([] without Redis).
 
+    A worker silent for more than ``ALIVE_SECONDS`` has died and is left out. One that died less than that ago (with its
+    container, say) still counts until then: its heartbeat looks like that of a live worker on another host.
     Workers must be started with ``ckan ai-translation worker``: a worker started otherwise beats too rarely to be counted.
     """
     try:
@@ -93,19 +96,25 @@ def workers_listening(queue_name=QUEUE):
         from rq import Worker
 
         now = datetime.datetime.now(datetime.timezone.utc)
-        alive = 0
+        silences = []
         for worker in Worker.all(queue=get_queue(queue_name)):
             beat = worker.last_heartbeat
             if beat is None:
                 continue
             if beat.tzinfo is None:
                 beat = beat.replace(tzinfo=datetime.timezone.utc)
-            if (now - beat).total_seconds() <= ALIVE_SECONDS:
-                alive += 1
-        return alive
+            silent = (now - beat).total_seconds()
+            if silent <= ALIVE_SECONDS:
+                silences.append(max(0, int(silent)))
+        return silences
     except Exception as error:
         log.warning("Cannot count job workers: %s", type(error).__name__)
-        return 0
+        return []
+
+
+def workers_listening(queue_name=QUEUE):
+    """How many job workers listen on the queue and have shown a sign of life lately (0 without Redis)."""
+    return len(worker_silences(queue_name))
 
 
 def queueing():
