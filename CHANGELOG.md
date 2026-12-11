@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.1.5] - 2026-12-11
+
+### Changed
+
+- The installation example pins LiteLLM 1.113.2. ckanext-ai-connector 0.3.8 needs it, so with the old `litellm==1.102.1`
+  pip quietly installed connector 0.3.7. No code change.
+
 ## [0.1.4] - 2026-12-03
 
 ### Changed
