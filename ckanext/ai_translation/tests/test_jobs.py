@@ -296,15 +296,16 @@ def test_the_worker_command_listens_on_translations_own_queue(monkeypatch):
 
 def test_the_worker_command_starts_a_real_worker_with_a_one_minute_time_to_live(monkeypatch):
     """rq 1.16 (CKAN 2.11) refuses ``worker_ttl`` and calls it ``default_worker_ttl``; rq 2 (CKAN 2.12) has
-    ``worker_ttl``. The command must start on both (install test 2026-12-01: it crashed on 2.11). CKAN's real Worker
-    is made; only its work loop is replaced."""
+    ``worker_ttl``. The command must start on all of them (install test 2026-12-01: it crashed on 2.11). rq 1.11
+    (CKAN 2.10) keeps the value only as ``default_worker_ttl``. CKAN's real Worker is made; only its work loop is
+    replaced."""
     from click.testing import CliRunner
 
     from ckanext.ai_translation.cli import worker
 
     seen = {}
     monkeypatch.setattr("ckan.lib.jobs.Worker.work",
-                        lambda self, burst=False: seen.update(ttl=self.worker_ttl, burst=burst,
+                        lambda self, burst=False: seen.update(ttl=getattr(self, "worker_ttl", None) or self.default_worker_ttl, burst=burst,
                                                               queues=[q.name.split(":")[-1] for q in self.queues]))
     result = CliRunner().invoke(worker, ["--burst"])
     assert result.exit_code == 0, result.output

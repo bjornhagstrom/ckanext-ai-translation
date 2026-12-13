@@ -19,6 +19,7 @@
     <section class="module module-narrow mb-4 p-3 border rounded" data-proposal="{{ pid }}">
       <h2 class="h5 mb-1"><a href="{{ h.url_for('dataset.read', id=card.dataset.name) }}">{{ card.dataset.title or card.dataset.name }}</a></h2>
       <p class="text-muted small mb-2">{% if card.dataset.organization %}{{ card.dataset.organization.title }} · {% endif %}{{ _('Proposed') }} {{ card.item.created.strftime('%Y-%m-%d') }} · <strong>{{ _('Machine-translated: check before applying') }}</strong></p>
+      {% if card.stale %}<p class="alert alert-warning py-2 mb-2">{{ card.stale }}</p>{% endif %}
       {% for s in card.suggestions %}
         <div class="row g-2 mb-3">
           <div class="col-md-6">
@@ -37,12 +38,16 @@
         </div>
       {% endfor %}
       <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% if not card.stale %}
         <button type="submit" class="btn btn-primary btn-sm" name="apply_one" value="{{ pid }}">{{ _('Apply') }}</button>
+        {% endif %}
         <button type="submit" class="btn btn-outline-secondary btn-sm" name="reject_one" value="{{ pid }}">{{ _('Reject') }}</button>
+        {% if not card.stale %}
         <div class="form-check ms-3">
           <input class="form-check-input" type="checkbox" name="ticked" value="{{ pid }}" id="t-{{ pid }}">
           <label class="form-check-label checkbox" for="t-{{ pid }}">{{ _('I have read this and it can be applied') }}</label>
         </div>
+        {% endif %}
       </div>
       {#- Where assets/js/proposals.js answers a decision; in the page from the start, so screen readers announce it. -#}
       <div data-proposal-status role="status" aria-live="polite" tabindex="-1"></div>

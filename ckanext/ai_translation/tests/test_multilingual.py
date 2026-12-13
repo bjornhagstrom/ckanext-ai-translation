@@ -57,6 +57,17 @@ def test_the_default_language_can_be_required_while_the_others_are_not():
     assert not run(multilingual.fluent_to_core({"fluent_required_language": "sv"}, {}), KEY, data)[KEY]
 
 
+def test_the_required_language_is_checked_in_its_own_box_also_when_it_is_not_the_main_language():
+    """A review 2026-12-13: fluent_required_language en on a Swedish portal checked the Swedish box and marked the English."""
+    required_en = multilingual.fluent_to_core({"fluent_required_language": "en"}, {})
+    data = {KEY: json.dumps({"sv": "Cykelpumpar", "en": ""})}
+    errors = run(required_en, KEY, data)
+    assert errors[KEY] and ("title_translated-en",) in errors
+    data = {KEY: json.dumps({"sv": "", "en": "Bike pumps"})}
+    assert not run(required_en, KEY, data)[KEY]
+    assert data[("title",)] == "Bike pumps"   # not an empty title
+
+
 def test_keywords_are_trimmed_per_language():
     assert multilingual.fluent_tags_strip('{"en": [" a", "b ", ""]}') == '{"en": ["a", "b"]}'
     assert multilingual.fluent_tags_strip({"en": [" a"]}) == {"en": ["a"]}

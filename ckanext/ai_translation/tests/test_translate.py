@@ -114,6 +114,14 @@ def test_a_transient_failure_is_tried_once_more():
     assert len(fake.calls) == 2
 
 
+def test_a_daily_limit_reaches_the_editor_in_its_own_words():
+    # Connector 0.4 refuses a call before sending it when a daily limit is reached (review 2026-12-13).
+    refused = "The portal's daily limit of AI calls is reached."
+    with pytest.raises(ai.AIError) as error:
+        ai.translate(testing.fake_client([ai.AIError(refused, error_type="UsageLimit")]), REQUEST)
+    assert str(error.value) == refused
+
+
 def test_a_failure_says_so_without_the_cause(caplog):
     with pytest.raises(ai.AIError) as raised:
         ai.translate(testing.fake_client([_Failure(401, "key sk-secret rejected")]), REQUEST)

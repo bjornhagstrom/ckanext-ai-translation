@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+
+## [0.2.0] - 2026-12-13
+
+### Changed
+
+- Allows ckanext-ai-connector 0.4 (`>=0.3,<0.5`), whose daily limits for the portal and each extension then apply to
+  this extension's calls as well.
+- Supports CKAN 2.10 as well, and is tested on it. The status of a translation request was not read on CKAN 2.10, where
+  rq gives a job's result as a property, not a method.
+
+### Fixed
+
+- `ckan ai-translation propose` reads every page of the search also when the portal gives fewer rows than asked for
+  (`ckan.search.rows_max` below 200). Before, the list ended after the first page.
+- Apply saves only the suggestions the page showed. A translation that was there when the page was shown and has been
+  emptied since is not filled in with AI text nobody read.
+- The forms on this extension's own pages are checked the same way on CKAN 2.10, 2.11 and 2.12.
+- With `fluent_required_language` in another language than the main one, a dataset whose main-language box is empty
+  gets the required language's text as its title and description, not an empty one.
+- A daily limit of ckanext-ai-connector 0.4 reaches the editor in its own words (which limit, who can change it), not
+  as a general failure of the AI service.
+- **The proposals page offers only what Apply will apply.** A proposal made from a text the dataset no longer has is
+  shown with a note and can only be rejected; a suggestion whose translation was changed since is left out. Before, the
+  page offered them, and Apply refused the proposal or quietly left out the edited fields.
+- `fluent_required_language` is checked in that language's own box, also when it is not the portal's main language
+  (the box marked was the required one, the text checked the main language's).
+- The schema's own `form_languages`, which ckanext-fluent reads for fields without their own, count too.
+- Applying a proposal to a multilingual field stored as JSON text keeps the field's other languages.
+- A deleted dataset's proposal is no longer listed on the proposals page.
+- The translation check in the form reads the source text in the source language, and the stored translation by language
+  code as the rest does (`sv` finds `sv_SE`), so it does not call a translation outdated by mistake.
+
+### Added
+
+- `ckan ai-translation propose --public-only` leaves private datasets out, so their texts are not sent to the AI service. Each dataset
+  is read again from the database just before the call, so one made private since the search is left out too.
 ## [0.1.5] - 2026-12-11
 
 ### Changed

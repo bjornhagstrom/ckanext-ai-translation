@@ -121,6 +121,10 @@ def translate(ai_client, request):
     except AIConfigurationError:
         raise   # why the connection cannot be used: already a sentence for a sysadmin
     except AIError as error:
+        if getattr(error, "error_type", None) == "UsageLimit":
+            # Refused before sending by a daily limit (connector 0.4): its sentence says which limit and who can change
+            # it, so it reaches the editor as it is (review 2026-12-13).
+            raise
         # Deliberately omit the error's text, the request and the key.
         log.warning("Translation failed: status_code=%s retryable=%s", getattr(error, "status_code", None),
                     getattr(error, "retryable", False))

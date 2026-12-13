@@ -229,12 +229,12 @@ def translation_state_validator(field, schema):
             if source == target:
                 src = language_value(current, target, source_language)
             else:
-                src = source_value(current, source)
+                src = source_value(current, source, source_language)   # as the check reads it (review 2026-12-13)
             for language in languages:
                 new_value = language_value(current, target, language)
                 if is_empty(new_value):
                     continue
-                old_value = _as_dict(old_extras.get(target)).get(language) or ""
+                old_value = language_codes.lookup(_as_dict(old_extras.get(target)), language) or ""
                 old = stored_digest(old_digests, target, language, languages[0])
                 if old is None or not _same(new_value, old_value, source == "tag_string"):
                     digests[digest_key(target, language)] = source_digest(src)

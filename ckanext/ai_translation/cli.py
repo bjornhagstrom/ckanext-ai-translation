@@ -57,7 +57,8 @@ def worker(burst):
 @click.option("--include-outdated", is_flag=True, help="Also datasets whose translation is older than the source text.")
 @click.option("--dry-run", is_flag=True, help="List the datasets and ask the AI for nothing.")
 @click.option("--pause", default=1.0, show_default=True, help="Seconds between datasets.")
-def propose(limit, organization, include_outdated, dry_run, pause):
+@click.option("--public-only", is_flag=True, help="Leave out private datasets: their texts are not sent to the AI service.")
+def propose(limit, organization, include_outdated, dry_run, pause, public_only):
     """Store suggested translations as proposals. Nothing is saved to the datasets: an editor reads each proposal at
     /ai-translation/proposals and applies or rejects it. Every request is a paid AI call, so run it deliberately and start
     with a small --limit."""
@@ -74,7 +75,8 @@ def propose(limit, organization, include_outdated, dry_run, pause):
     if not dry_run and not ai.ready():
         raise click.ClickException(ai.problem())
     found = stored = failed = 0
-    for dataset in proposals.candidates(context, profile, organization, include_outdated):
+    for dataset in proposals.candidates(context, profile, organization, include_outdated,
+                                          include_private=not public_only):
         if found >= limit:
             click.echo("Stopped at --limit %d; run again for more." % limit)
             break
@@ -85,7 +87,8 @@ def propose(limit, organization, include_outdated, dry_run, pause):
             continue
         failed_languages = []
         try:
-            item = proposals.propose(context, dataset, profile, include_outdated, failed_languages)
+            item = proposals.propose(context, dataset, profile, include_outdated, failed_languages,
+                                     public_only=public_only)
         except (toolkit.ValidationError, ai.AIError) as error:
             failed += 1
             message = (next(iter(error.error_dict.values()), [""])[0] if isinstance(error, toolkit.ValidationError)

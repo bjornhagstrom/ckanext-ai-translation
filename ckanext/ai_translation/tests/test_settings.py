@@ -295,3 +295,30 @@ def test_the_page_says_at_the_top_which_languages_it_translates(app, monkeypatch
     assert '<p class="lead">Translates from Swedish into English.</p>' in english
     assert english.index("Translates from Swedish") < english.index('id="trial"')
     assert "Översätter från svenska till engelska." in app.get("/sv" + PAGE, headers=headers).body
+
+
+@pytest.mark.ckan_config("WTF_CSRF_ENABLED", "true")   # on in a real site; some CKAN test configurations turn it off
+def test_the_pages_check_the_csrf_token_themselves(app):
+    """The blueprint checks the CSRF token itself, for a form sent with the browser's cookie; not for a GET, nor for a
+    request signed in with an API token, as in CKAN."""
+    from flask import g
+    from flask_wtf.csrf import CSRFError, generate_csrf
+
+    from ckanext.ai_translation.views import _form_token_checked
+
+    assert _form_token_checked in app.flask_app.before_request_funcs.get("ai_translation", [])   # registered
+
+    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="POST", data={"x": "1"}):
+        with pytest.raises(CSRFError):
+            _form_token_checked()
+        g.login_via_auth_header = True
+        assert _form_token_checked() is None
+    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="GET"):
+        assert _form_token_checked() is None
+    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="POST", data={"x": "1"}) as context:
+        try:
+            token = generate_csrf()   # the token of this session
+        except RuntimeError:
+            return   # CKAN 2.10: the session is Beaker's, which a bare request context does not have
+        context.request.environ["HTTP_X_CSRFTOKEN"] = token
+        assert _form_token_checked() is None

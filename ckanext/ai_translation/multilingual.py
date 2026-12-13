@@ -109,8 +109,12 @@ def fluent_to_core(field, schema):
             except ValueError:
                 value = {main_language(field, schema): value}
         value = value if isinstance(value, dict) else {}
-        text = language_codes.lookup(value, main_language(field, schema)) or ""
-        if required and not text:
+        # The core field (title, notes) gets the main language's text; when that box is empty, the required language's,
+        # rather than an empty title (review 2026-12-13).
+        text = (language_codes.lookup(value, main_language(field, schema))
+                or (language_codes.lookup(value, required) if required else "") or "")
+        # The required language's box, which need not be the main language's (review 2026-12-13).
+        if required and not language_codes.lookup(value, required):
             errors[key[:-1] + (key[-1] + "-" + required,)] = [_("Missing value")]
             errors[key].append(_("Text in the default language is missing."))
             return

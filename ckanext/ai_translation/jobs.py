@@ -192,7 +192,7 @@ def ai_translation_job_status(context, data_dict):
         raise toolkit.NotAuthorized()
     status = job.get_status()
     if status == "finished":
-        outcome = job.return_value() or {}
+        outcome = _return_value(job) or {}
         if outcome.get("ok"):
             return {"state": "done", "result": outcome.get("result")}
         return {"state": "failed", "error": outcome.get("error") or _("The AI request failed.")}
@@ -201,3 +201,9 @@ def ai_translation_job_status(context, data_dict):
     if status == "started":
         return {"state": "running"}
     return {"state": "queued", "position": _position(job)}
+
+
+def _return_value(job):
+    """What the job returned: a method from rq 1.12 (CKAN 2.11 and later), a property in rq 1.11 (CKAN 2.10)."""
+    value = job.return_value
+    return value() if callable(value) else value

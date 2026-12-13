@@ -58,6 +58,13 @@ def test_applying_adds_the_language_and_keeps_the_others():
     assert patch["keywords_translated"] == {"sv": ["badplats", "vatten"], "en": ["bathing site", "water"]}
 
 
+def test_a_field_stored_as_json_text_keeps_its_other_languages():
+    """A review 2026-12-13: a multilingual field given as JSON text lost every language but the one applied."""
+    dataset = _dataset(title_translated=json.dumps({"sv": "Badplatser", "fi": "Uimapaikat"}))
+    patch = proposals.build_patch(dataset, SUGGESTIONS[:1])
+    assert patch["title_translated"] == {"sv": "Badplatser", "fi": "Uimapaikat", "en": "Bathing sites"}
+
+
 def test_keywords_are_added_to_the_existing_ones_without_repeats():
     dataset = _dataset(keywords_translated={"sv": ["badplats"], "en": ["Water", "lake"]})
     patch = proposals.build_patch(dataset, SUGGESTIONS)
@@ -101,7 +108,7 @@ class FakeCkan:
 
     def __init__(self, monkeypatch, dataset=None, allowed=True):
         self.dataset, self.patches, self.contexts, self.translated = dataset or _dataset(), [], [], 0
-        self.allowed = allowed
+        self.allowed, self.searches = allowed, []
 
         def get_action(name):
             def call(context, data):
@@ -112,6 +119,7 @@ class FakeCkan:
                     self.contexts.append(dict(context))
                     return data
                 if name == "package_search":
+                    self.searches.append(dict(data))
                     return {"results": [self.dataset], "count": 1}
                 if name == "get_site_user":
                     return {"name": "site"}
@@ -189,6 +197,18 @@ def test_nothing_is_stored_when_the_ai_has_nothing_to_suggest(monkeypatch):
 
 
 @_mark
+def test_every_page_of_the_search_is_read_when_the_portal_gives_fewer_rows_than_asked(monkeypatch):
+    # Review 2026-12-13: with ckan.search.rows_max below the page size, the list ended after the first page.
+    FakeCkan(monkeypatch)
+    datasets = [_dataset(id="d-%d" % n, name="d%d" % n) for n in range(5)]
+
+    def search(context, data):
+        return {"results": datasets[data["start"]:data["start"] + 2], "count": len(datasets)}
+    monkeypatch.setattr(proposals.toolkit, "get_action", lambda name: search)
+    assert [d["id"] for d in proposals.candidates({"user": "site"}, PROFILE)] == ["d-%d" % n for n in range(5)]
+
+
+@_mark
 def test_a_dataset_with_a_proposal_or_a_decision_for_the_same_text_is_not_asked_again(monkeypatch):
     fake = FakeCkan(monkeypatch)
     assert [d["id"] for d in proposals.candidates({"user": "site"}, PROFILE)] == ["d-1"]
@@ -205,7 +225,8 @@ def test_a_dataset_with_a_proposal_or_a_decision_for_the_same_text_is_not_asked_
 def test_applying_saves_through_the_dataset_actions_as_the_editor(monkeypatch):
     fake = FakeCkan(monkeypatch)
     item = proposals.propose({"user": "site"}, fake.dataset, PROFILE)
-    proposals.apply("editor", item.id, {proposals.edit_key(SUGGESTIONS[0]): "Bathing places"})
+    proposals.apply("editor", item.id, {proposals.edit_key(SUGGESTIONS[0]): "Bathing places",
+                                        proposals.edit_key(SUGGESTIONS[1]): "bathing site, water"})
     [patch] = fake.patches
     assert patch["id"] == "d-1" and patch["title_translated"]["en"] == "Bathing places"
     assert patch["keywords_translated"]["en"] == ["bathing site", "water"]
@@ -215,6 +236,27 @@ def test_applying_saves_through_the_dataset_actions_as_the_editor(monkeypatch):
     assert (done.status, done.decided_by) == (APPLIED, "editor")
     with pytest.raises(proposals.ProposalError):
         proposals.apply("editor", item.id)
+
+
+@_mark
+def test_applying_from_the_page_applies_only_what_the_page_showed(monkeypatch):
+    # Review 2026-12-13: the page left out the title, since a colleague had written one; the colleague empties it again
+    # before the editor applies. The AI title, which nobody read, is not saved.
+    fake = FakeCkan(monkeypatch)
+    item = proposals.propose({"user": "site"}, fake.dataset, PROFILE)
+    proposals.apply("editor", item.id, {proposals.edit_key(SUGGESTIONS[1]): "bathing site, water"})
+    [patch] = fake.patches
+    assert "title_translated" not in patch
+    assert patch["keywords_translated"]["en"] == ["bathing site", "water"]
+
+
+@_mark
+def test_a_proposal_none_of_whose_shown_suggestions_is_open_is_not_applied(monkeypatch):
+    fake = FakeCkan(monkeypatch)
+    item = proposals.propose({"user": "site"}, fake.dataset, PROFILE)
+    with pytest.raises(proposals.ProposalError, match="changed"):
+        proposals.apply("editor", item.id, {"notes_translated__en": "Not in this proposal"})
+    assert fake.patches == []
 
 
 @_mark
@@ -248,7 +290,13 @@ def test_a_rejected_proposal_changes_nothing(monkeypatch):
     assert _all()[0].status == REJECTED and fake.patches == []
 
 
-def _stored(package_id, digest="x"):
+def _stored(package_id, digest=None):
+    """A proposal made from the dataset's text as it is now (``digest`` None), or from another text."""
+    if digest is None:
+        from ckanext.ai_translation.schema import active_profile
+
+        dataset = toolkit.get_action("package_show")({"ignore_auth": True}, {"id": package_id})
+        digest = proposals.digest_of(dataset, active_profile())
     item = TranslationProposal(package_id=package_id, status=PENDING, source_digest=digest,
                                suggestions=json.dumps(SUGGESTIONS))
     ckan_model.Session.add(item)
@@ -306,7 +354,8 @@ def test_who_sees_which_proposals():
 def test_the_page_lists_the_open_proposals_of_the_editor_and_needs_a_login(app):
     editor, outsider = factories.UserWithToken(), factories.UserWithToken()
     org = factories.Organization(users=[{"name": editor["name"], "capacity": "editor"}])
-    dataset = factories.Dataset(owner_org=org["id"], title="Bathing sites")
+    dataset = factories.Dataset(owner_org=org["id"], title="Badplatser",   # the text the proposal was made from
+                                tags=[{"name": "badplats"}, {"name": "vatten"}])
     _stored(dataset["id"])
     app.get("/ai-translation/proposals", status=403)
     html = app.get("/ai-translation/proposals", headers={"Authorization": editor["token"]}).get_data(as_text=True)
@@ -315,7 +364,7 @@ def test_the_page_lists_the_open_proposals_of_the_editor_and_needs_a_login(app):
     assert "I have read this and it can be applied" in html
     # Someone who may not edit the dataset sees nothing of it.
     html = app.get("/ai-translation/proposals", headers={"Authorization": outsider["token"]}).get_data(as_text=True)
-    assert "data-nothing-to-review" in html and "Bathing sites" not in html
+    assert "data-nothing-to-review" in html and "Badplatser" not in html
     # The language names follow the page, not the language the proposal was stored in (the command stores English).
     html = app.get("/sv/ai-translation/proposals", headers={"Authorization": editor["token"]}).get_data(as_text=True)
     assert "Title, engelska" in html and "Title, svenska" in html and "Översättningsförslag" in html
@@ -425,6 +474,14 @@ def test_the_command_stores_proposals_and_saves_nothing_to_a_dataset(monkeypatch
     # Run again: the same source text already has an open proposal, so nothing is asked.
     result = CliRunner().invoke(cli.ai_translation, ["propose", "--pause", "0"])
     assert fake.translated == 1 and "0 proposal(s) stored" in result.output
+    assert fake.searches[-1]["include_private"] is True
+    CliRunner().invoke(cli.ai_translation, ["propose", "--pause", "0", "--public-only"])
+    assert fake.searches[-1]["include_private"] is False   # a review 2026-12-13: private texts need not go to the AI
+    # Made private after the search (the index is behind): read again just before the call, and left out (Codex 2026-12-13).
+    fake.dataset = _dataset(private=True, title="Badplatser 2")
+    before = fake.translated
+    result = CliRunner().invoke(cli.ai_translation, ["propose", "--pause", "0", "--public-only"])
+    assert fake.translated == before and "private" in result.output
 
 
 @_mark
@@ -632,3 +689,26 @@ def test_a_translation_changed_since_the_proposal_is_not_overwritten(monkeypatch
     with pytest.raises(proposals.ProposalError):
         proposals.apply("editor", item.id)
     assert ckan_model.Session.get(TranslationProposal, item.id).status == STALE
+
+
+@_mark
+def test_the_page_offers_no_apply_for_a_proposal_made_from_text_the_dataset_no_longer_has(app):
+    """A review 2026-12-13: the page offered such a proposal, and Apply then refused it, or left out fields quietly."""
+    editor = factories.UserWithToken()
+    org = factories.Organization(users=[{"name": editor["name"], "capacity": "editor"}])
+    dataset = factories.Dataset(owner_org=org["id"], title="Bathing sites")
+    _stored(dataset["id"], digest="made-from-another-text")
+    html = app.get("/ai-translation/proposals", headers={"Authorization": editor["token"]}).get_data(as_text=True)
+    assert "has changed since this was proposed" in html
+    assert 'name="apply_one"' not in html and 'name="edit__' not in html and 'name="reject_one"' in html
+
+
+@_mark
+def test_a_deleted_datasets_proposal_is_not_listed():
+    """A review 2026-12-13: a sysadmin and the editors could still open a deleted dataset, so its proposal stayed."""
+    sysadmin = factories.Sysadmin()
+    kept, gone = factories.Dataset(), factories.Dataset()
+    _stored(kept["id"]), _stored(gone["id"])
+    toolkit.get_action("package_delete")({"user": sysadmin["name"]}, {"id": gone["id"]})
+    rows, total = proposals.pending_for(sysadmin["name"])
+    assert total == 1 and [row.package_id for row in rows] == [kept["id"]]

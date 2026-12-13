@@ -5,14 +5,14 @@ corrected and applied by an editor. Nothing is saved or published by itself.
 
 **Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
 
-> **Status: alpha (`0.1.5`).** Split out of
+> **Status: alpha (`0.2.0`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
 ## Installation
 
-Requirements: CKAN 2.11 or 2.12 (tested on 2.11.1, the newest 2.11 and 2.12), Python 3.10 or later,
-[ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 (installed with this extension, see
+Requirements: CKAN 2.10, 2.11 or 2.12 (tested on 2.10, 2.11.1, the newest 2.11 and 2.12), Python 3.10 or later,
+[ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3 or 0.4 (installed with this extension, see
 below), and for the multilingual fields [ckanext-scheming](https://github.com/ckan/ckanext-scheming) and
 [ckanext-fluent](https://github.com/ckan/ckanext-fluent). ckanext-fluent's release on PyPI (1.0.0) does not load on
 CKAN 2.11 or 2.12; install it from its repository (the tests use commit `eb5581a`, and ckanext-scheming 3.1.0; pip
@@ -22,10 +22,11 @@ shows that commit as version 1.0.0, the same number as the release on PyPI that 
     pip install "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz"
     pip install ckanext-ai-translation
 
-This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.3, a separate
+This also installs [ckanext-ai-connector](https://github.com/bjornhagstrom/ckanext-ai-connector) 0.4, a separate
 extension with its own plugin (`ai_connector`), settings page (`/ckan-admin/ai`) and README. It holds the AI
 connection (service, model, key, time limits, the call itself) that the AI extensions share, so the model and key
-are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-metadata, pip keeps it. Pin
+are set once for all of them. If 0.3 is already installed, for example with ckanext-ai-metadata, pip keeps it; `pip install -U
+ckanext-ai-connector` gives 0.4, with daily limits. Pin
 LiteLLM to 1.113.2 or later: with an older pin pip quietly installs or keeps an older connector than 0.3.8.
 
 Then configure the plugins, a dataset schema with multilingual fields, the presets and the languages. Without a schema
@@ -70,7 +71,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `
 USER ckan-sys
 RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
     "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
-    "ckanext-ai-translation==0.1.5" "litellm==1.113.2"
+    "ckanext-ai-translation==0.2.0" "litellm==1.113.2"
 USER ckan
 ```
 
@@ -246,12 +247,12 @@ The table of proposals is created with
 
 Then
 
-    ckan -c $CKAN_INI ai-translation propose --limit 20 [--organization NAME] [--include-outdated] [--dry-run]
+    ckan -c $CKAN_INI ai-translation propose --limit 20 [--organization NAME] [--include-outdated] [--public-only] [--dry-run]
 
 asks the AI for translations of the datasets whose translation is missing (or, with `--include-outdated`, older than the
 source text) and stores them as proposals (table `ai_translation_proposal`). Nothing is saved to a dataset. A proposal
 fills only translations that are missing; an existing one is proposed for replacement only with `--include-outdated`.
-Private datasets are included: their texts, too, go to the AI service. A dataset costs at most one paid AI call per
+Private datasets are included, and their texts, too, go to the AI service, unless `--public-only` is given. A dataset costs at most one paid AI call per
 language, and only for the languages and texts whose translation is missing (with `--include-outdated`, all of them);
 within the limits below, so start with a small `--limit`; a dataset with an open or rejected proposal for the same source
 text is not asked again (after a proposal is applied, languages still missing, e.g. one that failed, are asked for).
@@ -295,7 +296,7 @@ calls an AI service. Import it in a `try`, and check `API_VERSION` for what you 
 ## Development
 
 The Python tests run in Docker with CKAN, PostgreSQL, Solr and Redis (CKAN 2.12 unless `CKAN_VERSION` and
-`SOLR_VERSION` say otherwise, as in CI: 2.11.1, 2.11 and 2.12):
+`SOLR_VERSION` say otherwise, as in CI: 2.10, 2.11.1, 2.11 and 2.12):
 
     docker compose -f docker-compose.test.yml run --build --rm tests
     docker compose -f docker-compose.test.yml down -v

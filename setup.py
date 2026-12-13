@@ -19,7 +19,7 @@ def long_description():
 
 setup(
     name="ckanext-ai-translation",
-    version="0.1.5",
+    version="0.2.0",
     description="AI translations of CKAN dataset metadata into the portal's languages, read and applied by an editor",
     long_description=long_description(),
     long_description_content_type="text/markdown",
@@ -39,7 +39,7 @@ setup(
     include_package_data=True,
     # The AI connection (service, model, key, the call itself) is ckanext-ai-connector's; API 3 has the purposes and names.
     # pydantic checks the AI's answer.
-    install_requires=["ckanext-ai-connector>=0.3,<0.4", "pydantic>=2,<3"],
+    install_requires=["ckanext-ai-connector>=0.3,<0.5", "pydantic>=2,<3"],
     license="MIT",
     python_requires=">=3.10",
     classifiers=[

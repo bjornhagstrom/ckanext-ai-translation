@@ -7,7 +7,7 @@ on:
 
 jobs:
   pytest:
-    # Every supported CKAN release line: 2.11.1 (the oldest supported release), the newest 2.11 patch, and 2.12. The
+    # Every supported CKAN release line: 2.10, 2.11.1 (the oldest 2.11 release), the newest 2.11 patch, and 2.12. The
     # ai_translation and ai_connector plugins are loaded (ckanext-ai-connector comes from PyPI as a dependency).
     name: CKAN ${{ matrix.ckan }}
     runs-on: ubuntu-latest
@@ -15,6 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - ckan: "2.10"
+            solr: "2.10"
           - ckan: "2.11.1"
             solr: "2.11"
           - ckan: "2.11"

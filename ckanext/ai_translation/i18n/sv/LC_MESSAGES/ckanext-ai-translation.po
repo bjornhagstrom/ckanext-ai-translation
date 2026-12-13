@@ -884,3 +884,6 @@ msgstr "Jag har läst det här och det kan tillämpas"
 msgid "Apply the ticked proposals"
 msgstr "Tillämpa de ikryssade förslagen"
 
+#: ckanext/ai_translation/proposals.py:127
+msgid "The dataset is private; it is left out (--public-only)."
+msgstr "Datamängden är privat och hoppas över (--public-only)."

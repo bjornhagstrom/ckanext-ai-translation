@@ -23,7 +23,7 @@ from ckan.plugins import toolkit
 from ckanext.ai_translation.localization import _
 from ckanext.ai_translation.model import APPLIED, PENDING, REJECTED, STALE, TranslationProposal, _now
 from ckanext.ai_translation.rules import MISSING, OUTDATED, check_translations, language_value, source_digest, source_value
-from ckanext.ai_translation.rules import is_empty as rules_is_empty
+from ckanext.ai_translation.rules import _as_dict, is_empty as rules_is_empty
 from ckanext.ai_translation.schema import active_profile
 
 log = logging.getLogger(__name__)
@@ -96,8 +96,9 @@ def candidates(context, profile, organization="", include_outdated=False, includ
                     PENDING, REJECTED):
                 continue
             yield dataset
-        start += PAGE
-        if start >= page["count"]:
+        # The search may give fewer rows than asked for (``ckan.search.rows_max``): step by what it gave (review 2026-12-13).
+        start += len(page["results"])
+        if not page["results"] or start >= page["count"]:
             return
 
 
@@ -112,7 +113,7 @@ def _translate(context, dataset_id, missing_only=True):
     return jobs.run_spec(spec)
 
 
-def propose(context, dataset, profile=None, include_outdated=False, failed=None):
+def propose(context, dataset, profile=None, include_outdated=False, failed=None, public_only=False):
     """Ask the AI for suggestions for ``dataset`` and store them. Returns the new proposal, or ``None`` if there was
     nothing to suggest. Raises ``ValidationError`` or ``AIError`` when the AI call fails; the languages that failed while
     others succeeded are added to the list ``failed``, if given.
@@ -120,6 +121,10 @@ def propose(context, dataset, profile=None, include_outdated=False, failed=None)
     A translation that exists is replaced only with ``include_outdated`` (the editor then sees the proposal and decides):
     otherwise a proposal only fills what is missing, so no one's translation is overwritten unseen."""
     profile = profile or active_profile()
+    if public_only and toolkit.get_action("package_show")(dict(context), {"id": dataset["id"]}).get("private"):
+        # Read from the database just before the call, not from the search index the list came from: a dataset made
+        # private since is not sent to the AI service (review 2026-12-13).
+        raise toolkit.ValidationError({"private": [_("The dataset is private; it is left out (--public-only).")]})
     result = _translate(context, dataset["id"], missing_only=not include_outdated)
     if failed is not None:
         failed.extend(item.get("language", "") for item in (result.get("failed") or []))
@@ -214,8 +219,8 @@ def build_patch(dataset, suggestions, edits=None):
         target, language = suggestion["target_field"], suggestion["language"]
         text = edits.get(edit_key(suggestion))
         value = suggestion["suggested_value"] if text is None else text
-        current = dict(patch.get(target)
-                       or (dataset.get(target) if isinstance(dataset.get(target), dict) else {}) or {})
+        # A field stored as JSON text keeps its other languages too (review 2026-12-13).
+        current = dict(patch.get(target) or _as_dict(dataset.get(target)))
         if isinstance(suggestion["suggested_value"], (list, tuple)):
             existing = _as_list(language_value(dataset, target, language))
             current[language] = _unique(existing + _as_list(value))
@@ -236,7 +241,12 @@ def _editable(user, package_id):
 
 
 def apply(user, proposal_id, edits=None):
-    """Apply a proposal as ``user``. Raises ``ProposalError`` with a message for the editor."""
+    """Apply a proposal as ``user``. Raises ``ProposalError`` with a message for the editor.
+
+    ``edits`` is the form the editor sent: one field per suggestion the page showed (keyed by :func:`edit_key`). Only
+    those suggestions are applied. A suggestion the page did not show, because a translation was there when it was
+    shown and has been emptied since, is left out: nobody has read it (review 2026-12-13). ``None`` applies every open
+    suggestion."""
     item = ckan_model.Session.get(TranslationProposal, proposal_id)
     if item is None or item.status != PENDING:
         raise ProposalError(_("This proposal is no longer open."))
@@ -249,6 +259,8 @@ def apply(user, proposal_id, edits=None):
         ckan_model.Session.commit()
         raise ProposalError(_("The text of the dataset has changed since this was proposed. Ask for a new proposal."))
     suggestions = still_open(dataset, suggestions_of(item))
+    if edits is not None:
+        suggestions = [suggestion for suggestion in suggestions if edit_key(suggestion) in edits]
     if not suggestions:
         item.status = STALE
         ckan_model.Session.commit()
@@ -292,13 +304,15 @@ def pending_for(user, page=1, per_page=20, shift=0):
     if not user:
         return [], 0
     query = ckan_model.Session.query(TranslationProposal).filter_by(status=PENDING)
+    # Only datasets that are there: not deleted ones (review 2026-12-13), which a sysadmin or an editor could still open.
+    ids = ckan_model.Session.query(ckan_model.Package.id).filter(ckan_model.Package.state == "active")
     if not _is_sysadmin(user):
         org_ids = [org["id"] for org in toolkit.get_action("organization_list_for_user")(
             {"user": user}, {"permission": "update_dataset"})]
         if not org_ids:
             return [], 0
-        ids = ckan_model.Session.query(ckan_model.Package.id).filter(ckan_model.Package.owner_org.in_(org_ids))
-        query = query.filter(TranslationProposal.package_id.in_(ids.scalar_subquery()))
+        ids = ids.filter(ckan_model.Package.owner_org.in_(org_ids))
+    query = query.filter(TranslationProposal.package_id.in_(ids.scalar_subquery()))
     total = query.count()
     rows = (query.order_by(TranslationProposal.created.desc())
             .offset(max(0, (page - 1) * per_page - shift)).limit(per_page).all())

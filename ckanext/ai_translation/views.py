@@ -10,6 +10,22 @@ from ckanext.ai_translation.localization import _, language_name
 blueprint = Blueprint("ai_translation", __name__)
 
 
+@blueprint.before_request
+def _form_token_checked():
+    """A form sent to this extension's pages carries CKAN's CSRF token, and it is checked here, the same on every CKAN
+    version. As in CKAN, a request signed in with an API token is not checked (no cookie is involved), nor a site that
+    has turned the check off (``WTF_CSRF_ENABLED``)."""
+    from flask import current_app, g, request
+
+    if request.method in ("GET", "HEAD", "OPTIONS") or g.get("login_via_auth_header"):
+        return None
+    csrf = current_app.extensions.get("csrf")
+    if csrf is None or not current_app.config.get("WTF_CSRF_ENABLED", True):
+        return None
+    csrf.protect()   # a missing or wrong token: CKAN's 400 page
+    return None
+
+
 def _admin_context():
     user = toolkit.current_user
     return {"user": user.name if user.is_authenticated else ""}
@@ -218,7 +234,16 @@ def _proposals(endpoint: str, template: str):
             dataset = toolkit.get_action("package_show")({"user": user}, {"id": item.package_id})
         except (toolkit.ObjectNotFound, toolkit.NotAuthorized):
             continue
-        suggestions = proposals.suggestions_of(item)
+        stored = proposals.suggestions_of(item)
+        # As Apply will see it (review 2026-12-13): a proposal made from a source text the dataset no longer has cannot be
+        # applied, and a suggestion whose translation was changed since is not applied, so neither is offered.
+        stale = ""
+        if (proposals.digest_of(dataset, profile) != item.source_digest
+                or proposals._source_changed(dataset, stored, profile)):
+            stale = _("The text of the dataset has changed since this was proposed. Ask for a new proposal.")
+        suggestions = [] if stale else proposals.still_open(dataset, stored)
+        if not stale and not suggestions:
+            stale = _("The translations of this proposal have been changed since it was made. Ask for a new proposal.")
         for suggestion in suggestions:
             suggestion["edit_key"] = proposals.edit_key(suggestion)
             # The names of the languages in the page's language: a proposal made by the command was stored with the
@@ -229,7 +254,7 @@ def _proposals(endpoint: str, template: str):
             # The field's name too, when the schema still has the field (browser test 2026-11-26).
             if suggestion.get("field") in profile.field_labels:
                 suggestion["label"] = profile.label(suggestion["field"])
-        cards.append({"item": item, "dataset": dataset, "suggestions": suggestions})
+        cards.append({"item": item, "dataset": dataset, "suggestions": suggestions, "stale": stale})
     pager = Page(collection=[], page=page, item_count=total, items_per_page=PROPOSALS_PAGE_SIZE,
                  url=lambda **kw: toolkit.url_for(endpoint, **kw))
     from ckanext.ai_translation import ai

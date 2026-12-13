@@ -108,10 +108,10 @@ def build_profile(schema: Mapping[str, object], *, name: str = "schema",
     if source_language:
         source_language = language_codes.match(source_language, offered) or source_language
     settings = (_settings_field(fields, source_language, offered)
-                or _fluent_fields(fields, keywords_field, source_language, level))
+                or _fluent_fields(fields, keywords_field, source_language, level, schema.get("form_languages")))
     return TranslationProfile(name=name, translation_source=str(block.get("source") or ""),
                               field_labels=_labels(fields), field_presets=_presets(fields),
-                              multilingual_fields=_multilingual(fields, keywords_field),
+                              multilingual_fields=_multilingual(fields, keywords_field, schema.get("form_languages")),
                               ai_translate_marks=frozenset(f["field_name"] for f in fields if f.get("ai_translate") is True),
                               **settings)
 
@@ -135,13 +135,13 @@ def _presets(fields) -> dict:
             for f in fields}
 
 
-def _multilingual(fields, keywords_field) -> dict:
+def _multilingual(fields, keywords_field, schema_languages=None) -> dict:
     """Source field -> multilingual field, for every ckanext-fluent field ending in ``_translated`` with
-    ``form_languages``. A tag field is the keywords'."""
+    ``form_languages`` of its own or the schema's (as fluent reads them). A tag field is the keywords'."""
     out = {}
     for f in fields:
         name = f["field_name"]
-        if not name.endswith(SUFFIX) or not f.get("form_languages"):
+        if not name.endswith(SUFFIX) or not (f.get("form_languages") or schema_languages):
             continue
         is_tags = "fluent_tags" in " ".join(str(f.get(k) or "") for k in ("preset", "form_snippet", "validators"))
         source = keywords_field if is_tags else core_name(name)
@@ -185,7 +185,7 @@ def _settings_field(fields, source_language, offered=()) -> dict:
     return {}
 
 
-def _fluent_fields(fields, keywords_field, source_language, level) -> dict:
+def _fluent_fields(fields, keywords_field, source_language, level, schema_languages=None) -> dict:
     """The settings read from the multilingual (ckanext-fluent) fields themselves.
 
     A tag field (preset ``fluent_tags``) is translated from the keywords field, any other from the field of the same name
@@ -197,7 +197,7 @@ def _fluent_fields(fields, keywords_field, source_language, level) -> dict:
     targets, languages = {}, []
     for f in fields:
         name = f["field_name"]
-        offered = f.get("form_languages")
+        offered = f.get("form_languages") or schema_languages   # the field's own, else the schema's (as fluent reads them)
         if not offered or not name.endswith(SUFFIX):
             continue
         source = keywords_field if f.get("preset") == "fluent_tags" else core_name(name)

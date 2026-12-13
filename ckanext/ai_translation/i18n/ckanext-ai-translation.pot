@@ -813,3 +813,6 @@ msgstr ""
 msgid "Apply the ticked proposals"
 msgstr ""
 
+#: ckanext/ai_translation/proposals.py:127
+msgid "The dataset is private; it is left out (--public-only)."
+msgstr ""

@@ -40,6 +40,16 @@ class TestFromTheMultilingualFields:
         assert dict(profile.target_languages) == {"en": "optional"}
         assert profile.translation_state_field is None and profile.enabled
 
+    def test_the_schemas_own_form_languages_count_for_fields_without_their_own(self):
+        """A review 2026-12-13: ckanext-fluent reads form_languages from the schema too; such fields were left out."""
+        fields = [{k: v for k, v in f.items() if k != "form_languages"} for f in FLUENT["dataset_fields"]]
+        profile = build_profile({"form_languages": ["sv", "en"], "dataset_fields": fields}, source_language="sv")
+        assert profile.translation_targets == {"title": "title_translated", "notes": "notes_translated",
+                                               "tag_string": "keywords_translated"}
+        assert dict(profile.target_languages) == {"en": "optional"}
+        assert profile.multilingual_fields["title"] == "title_translated"
+        assert profile.translation_state_field is None and profile.enabled
+
     def test_a_fluent_field_without_the_suffix_is_not_derived(self):
         fields = {"dataset_fields": [
             {"field_name": "title", "preset": "fluent_core_translated", "form_languages": ["sv", "en"]},
