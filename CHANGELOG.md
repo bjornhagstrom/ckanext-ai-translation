@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.2.1] - 2026-12-15
+
+Nothing changes for a portal: how jobs are queued, the checks in CI and the release workflow.
+
+### Changed
+
+- Translation requests are queued with `toolkit.enqueue_job`. Every import from CKAN's internal modules (outside
+  `ckan.plugins`) is listed with its reason in `ckan-imports-allowed.txt`, and CI checks the list.
+- The release workflow runs the tests on CKAN 2.10, 2.11 and 2.12 and the check of the imports from CKAN before it
+  publishes to PyPI. Every action it runs is pinned to a commit.
 
 ## [0.2.0] - 2026-12-13
 

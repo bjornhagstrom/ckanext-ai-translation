@@ -5,7 +5,7 @@ corrected and applied by an editor. Nothing is saved or published by itself.
 
 **Video (1½ minutes):** [Your CKAN catalogue in every language: AI translation](https://youtu.be/LCY7uYciXLQ)
 
-> **Status: alpha (`0.2.0`).** Split out of
+> **Status: alpha (`0.2.1`).** Split out of
 > [ckanext-ai-metadata](https://github.com/bjornhagstrom/ckanext-ai-metadata) (until 0.3.0 ckanext-metadata-assistant), which
 > until then held these features. Developed against CKAN 2.12; try it on a test installation first.
 
@@ -71,7 +71,7 @@ In [ckan-docker](https://github.com/ckan/ckan-docker), install the packages in `
 USER ckan-sys
 RUN pip3 install --no-cache-dir "ckanext-scheming==3.1.0" \
     "ckanext-fluent @ https://github.com/ckan/ckanext-fluent/archive/eb5581ac952cd1d0d3ceac78b43adb97e7068895.tar.gz" \
-    "ckanext-ai-translation==0.2.0" "litellm==1.113.2"
+    "ckanext-ai-translation==0.2.1" "litellm==1.113.2"
 USER ckan
 ```
 

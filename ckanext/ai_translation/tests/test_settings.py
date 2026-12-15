@@ -303,22 +303,31 @@ def test_the_pages_check_the_csrf_token_themselves(app):
     request signed in with an API token, as in CKAN."""
     from flask import g
     from flask_wtf.csrf import CSRFError, generate_csrf
+    from werkzeug.datastructures import ImmutableMultiDict
 
     from ckanext.ai_translation.views import _form_token_checked
 
     assert _form_token_checked in app.flask_app.before_request_funcs.get("ai_translation", [])   # registered
 
-    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="POST", data={"x": "1"}):
+    flask_app = app.flask_app
+    with flask_app.test_request_context("/ai-translation/proposals/decide", method="POST"):
         with pytest.raises(CSRFError):
             _form_token_checked()
         g.login_via_auth_header = True
         assert _form_token_checked() is None
-    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="GET"):
+    with flask_app.test_request_context("/ai-translation/proposals/decide", method="GET"):
         assert _form_token_checked() is None
-    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="POST", data={"x": "1"}) as context:
-        try:
-            token = generate_csrf()   # the token of this session
-        except RuntimeError:
-            return   # CKAN 2.10: the session is Beaker's, which a bare request context does not have
-        context.request.environ["HTTP_X_CSRFTOKEN"] = token
+    if toolkit.check_ckan_version(max_version="2.10.99"):
+        pytest.skip("CKAN 2.10 keeps the session in Beaker, which a bare request context does not have")
+    with flask_app.test_request_context("/ai-translation/proposals/decide", method="POST") as context:
+        token = generate_csrf()   # the token of this session, sent as the forms send it
+        context.request.form = ImmutableMultiDict({flask_app.config.get("WTF_CSRF_FIELD_NAME", "csrf_token"): token})
+        assert _form_token_checked() is None
+
+
+def test_a_site_that_turned_the_check_off_is_not_checked(app, monkeypatch):
+    from ckanext.ai_translation.views import _form_token_checked
+
+    monkeypatch.setitem(app.flask_app.config, "WTF_CSRF_ENABLED", False)
+    with app.flask_app.test_request_context("/ai-translation/proposals/decide", method="POST"):
         assert _form_token_checked() is None

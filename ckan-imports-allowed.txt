@@ -1,0 +1,18 @@
+# Parts of CKAN outside ckan.plugins and ckan.plugins.toolkit that this extension imports, each with a reason.
+# Checked by bin/check-ckan-imports. One line each: <path> <module or name>  # accepted|debt: reason
+# accepted: no public way on the CKAN versions this extension supports. debt: should change; the reason says to what.
+# Before adding a line, read ckan/plugins/toolkit.py in each supported CKAN version.
+
+* ckan.model  # accepted: the toolkit gives no model (only BaseModel): Session, Package, User and the tables of the extension
+ckanext/ai_translation/limits.py ckan.lib.redis.connect_to_redis  # accepted: CKAN's Redis connection is not in the toolkit
+ckanext/ai_translation/checks.py ckan.lib.jobs.get_queue  # accepted: toolkit.get_job_queue only from CKAN 2.12
+ckanext/ai_translation/cli.py ckan.lib.jobs.Worker  # accepted: a worker for the extension's own queue; not in the toolkit
+ckanext/ai_translation/jobs.py ckan.lib.jobs.get_queue  # accepted: toolkit.get_job_queue only from CKAN 2.12
+ckanext/ai_translation/jobs.py ckan.lib.jobs.remove_queue_name_prefix  # accepted: not in the toolkit
+ckanext/ai_translation/jobs.py ckan.lib.jobs.job_from_id  # accepted: toolkit.job_from_id only from CKAN 2.12
+ckanext/ai_translation/jobs.py ckan.authz.is_sysadmin  # debt: the user's own sysadmin flag, or toolkit.check_access
+ckanext/ai_translation/form.py ckan.authz.is_sysadmin  # debt: toolkit.current_user.sysadmin or toolkit.check_access
+ckanext/ai_translation/proposals.py ckan.authz.is_sysadmin  # debt: toolkit.check_access
+ckanext/ai_translation/settings.py ckan.lib.app_globals  # debt: _CONFIG_CACHE and reset are private; the extension's own rows, as ckanext-ai-connector 0.4.0
+ckanext/ai_translation/views.py ckan.lib.helpers.Page  # accepted: paging of lists; Page is not in the toolkit
+ckanext/ai_translation/multilingual.py ckan.lib.search.rebuild  # accepted: migrate() changes only two fields in the database on purpose, without package_update's validation, and reindexes the datasets it changed
