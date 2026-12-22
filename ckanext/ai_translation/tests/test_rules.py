@@ -1,5 +1,6 @@
 """The translation rules (missing, outdated) and the checksum validator ``ai_translation_state``."""
 
+import hashlib
 import json
 
 import pytest
@@ -95,6 +96,22 @@ class TestRules:
         profile = build_profile({"dataset_fields": SCHEMA["dataset_fields"]}, name="scheming")
         assert {f.source for f in check_translations({"title": "Badplatser"}, profile)} == {"scheming"}
 
+    def test_line_breaks_do_not_make_a_translation_outdated(self):
+        from ckanext.ai_translation.rules import is_current
+
+        assert source_digest("a\r\nb") == source_digest("a\nb") != source_digest("a b")
+        before = hashlib.sha256(b"a\r\nb").hexdigest()[:16]   # as stored up to 0.2.1 from the web form
+        assert is_current(before, "a\r\nb") and is_current(before, "a\nb") and not is_current(before, "a\nc")
+        mixed = hashlib.sha256(b"a\r\nb\nc").hexdigest()[:16]   # an imported text with both kinds
+        assert is_current(mixed, "a\r\nb\nc")
+        profile = build_profile(SCHEMA)
+        dataset = {"title": "A", "title_translated": {"sv": "A", "en": "A"}, "notes": "a\r\nb",
+                   "notes_translated": {"sv": "a\r\nb", "en": "c"},
+                   "translation_hashes": json.dumps({"title_translated:en": source_digest("A"), "notes_translated:en": before})}
+        assert "translation_outdated" not in {f.code for f in check_translations(dataset, profile)}
+        dataset["notes_translated"]["sv"] = dataset["notes"] = "a\r\nc"
+        assert "translation_outdated" in {f.code for f in check_translations(dataset, profile)}
+
     def test_keyword_checksum_ignores_order_and_case(self):
         assert source_digest(["Badplats", "friluftsliv"]) == source_digest(["friluftsliv", "badplats"])
 
@@ -125,6 +142,16 @@ class TestStateValidator:
         data[("title_translated",)] = json.dumps({"sv": "Kommunala badplatser", "en": "Municipal bathing sites"})
         assert self.run(data, context={"package": Package()}) == {
             "title_translated:en": source_digest("Kommunala badplatser")}
+
+    def test_other_line_breaks_are_no_new_translation(self):
+        """An imported text has LF, the web form sends CRLF: saving the form must not clear the warning of an outdated one."""
+        class Package:
+            extras = {"title_translated": json.dumps({"sv": "Ny\n\ntext", "en": "Old\n\ntext"}),
+                      "translation_hashes": json.dumps({"title_translated:en": "old"})}
+
+        data = {("title_translated",): json.dumps({"sv": "Ny\r\n\r\ntext", "en": "Old\r\n\r\ntext"}),
+                ("translation_hashes",): ""}
+        assert self.run(data, context={"package": Package()}) == {"title_translated:en": "old"}
 
     def test_a_field_without_target_languages_stores_nothing(self):
         field = {k: v for k, v in SETTINGS_FIELD.items() if k != "target_languages"}

@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file. The format
 is based on Keep a Changelog, and the project follows Semantic Versioning.
 
+## [0.2.2] - 2026-12-21
+
+Nothing to do when upgrading.
+
+### Fixed
+
+- Line breaks alone no longer count as a change. An imported text has LF and the web form sends CRLF, so the first time the
+  form was saved every translation with several lines counted as updated, and the warning that it was outdated was lost.
+  Checksums and proposals stored before still count.
+
+### Changed
+
+- The release workflow also makes the GitHub release, with the version's section of this file as its text, and stops before it
+  publishes if the section is missing.
+
 ## [0.2.1] - 2026-12-15
 
 Nothing changes for a portal: how jobs are queued, the checks in CI and the release workflow.

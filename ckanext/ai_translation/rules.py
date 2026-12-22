@@ -44,13 +44,39 @@ class Finding:
     source: str
 
 
+def _plain(value: object) -> str:
+    """A text as it is compared: a web form sends its line breaks as CRLF, the API and an import usually as LF, and that
+    difference is no change of the text."""
+    return str(value or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def _digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def source_digest(value: object) -> str:
     """A stable checksum of a source text or a list of keywords."""
     if isinstance(value, (list, tuple)):
         text = ",".join(sorted(str(v).strip().lower() for v in value if str(v).strip()))
     else:
-        text = str(value or "").strip()
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        text = _plain(value)
+    return _digest(text)
+
+
+def digest_before(value: object) -> str:
+    """The checksum as it was made up to 0.2.1: of the text with the line breaks it is stored with."""
+    return source_digest(value) if isinstance(value, (list, tuple)) else _digest(str(value or "").strip())
+
+
+def digest_crlf(value: object) -> str:
+    """The checksum up to 0.2.1 of a text saved in the web form, also when the text has been stored with LF since."""
+    return source_digest(value) if isinstance(value, (list, tuple)) else _digest(_plain(value).replace("\n", "\r\n"))
+
+
+def is_current(digest: str, source: object) -> bool:
+    """Whether a stored checksum is of this source text. One stored up to 0.2.1 is of the text as it was stored, or with
+    CRLF, as the form sent it; it still counts, so that an upgrade marks no translation as outdated."""
+    return digest in (source_digest(source), digest_before(source), digest_crlf(source))
 
 
 def _as_dict(value: object) -> dict:
@@ -172,7 +198,7 @@ def check_translations(dataset: Mapping[str, object], profile: TranslationProfil
                         source=source_name))
                 continue
             digest = stored_digest(digests, target_field, language, first)
-            if digest is not None and digest != source_digest(source):
+            if digest is not None and not is_current(digest, source):
                 findings.append(Finding(
                     field=target_field, severity="warning", code=OUTDATED,
                     message=_("'{field}' has changed since the version in {language} was "
@@ -250,4 +276,4 @@ def _same(new_value: object, old_value: object, is_keywords: bool) -> bool:
     count as the same."""
     if is_keywords:
         return source_digest(_keywords(new_value)) == source_digest(_keywords(old_value))
-    return str(new_value or "").strip() == str(old_value or "").strip()
+    return _plain(new_value) == _plain(old_value)

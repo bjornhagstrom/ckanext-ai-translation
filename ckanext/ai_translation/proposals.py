@@ -22,7 +22,8 @@ from ckan.plugins import toolkit
 
 from ckanext.ai_translation.localization import _
 from ckanext.ai_translation.model import APPLIED, PENDING, REJECTED, STALE, TranslationProposal, _now
-from ckanext.ai_translation.rules import MISSING, OUTDATED, check_translations, language_value, source_digest, source_value
+from ckanext.ai_translation.rules import (
+    MISSING, OUTDATED, check_translations, digest_before, digest_crlf, language_value, source_digest, source_value)
 from ckanext.ai_translation.rules import _as_dict, is_empty as rules_is_empty
 from ckanext.ai_translation.schema import active_profile
 
@@ -42,11 +43,18 @@ def source_texts(dataset, profile):
     return {field: source_value(dataset, field, profile.source_language) for field in profile.translation_targets}
 
 
-def digest_of(dataset, profile):
+def digest_of(dataset, profile, digest=source_digest):
     """One digest of all the source texts of a dataset."""
     texts = source_texts(dataset, profile)
-    parts = json.dumps({field: source_digest(value) for field, value in sorted(texts.items())})
+    parts = json.dumps({field: digest(value) for field, value in sorted(texts.items())})
     return hashlib.sha256(parts.encode("utf-8")).hexdigest()
+
+
+def same_source(item, dataset, profile):
+    """Whether a stored proposal was made from the source texts the dataset has now. A digest stored up to 0.2.1 is of the
+    texts with the line breaks they had then, and still counts (else an upgrade would ask the AI again for what
+    the editors have rejected, and say that a text has changed when it has not)."""
+    return item.source_digest in [digest_of(dataset, profile, digest) for digest in (source_digest, digest_before, digest_crlf)]
 
 
 def needs_translation(dataset, profile, include_outdated=False):
@@ -92,8 +100,7 @@ def candidates(context, profile, organization="", include_outdated=False, includ
                 continue
             previous = latest(dataset["id"])
             # An applied proposal is not final: a language it lacked (one that failed) is still missing, and is asked for.
-            if previous and previous.source_digest == digest_of(dataset, profile) and previous.status in (
-                    PENDING, REJECTED):
+            if previous and previous.status in (PENDING, REJECTED) and same_source(previous, dataset, profile):
                 continue
             yield dataset
         # The search may give fewer rows than asked for (``ckan.search.rows_max``): step by what it gave (review 2026-12-13).
@@ -254,7 +261,7 @@ def apply(user, proposal_id, edits=None):
         raise ProposalError(_("You may not edit this dataset."))
     dataset = _editable(user, item.package_id)
     profile = active_profile()
-    if digest_of(dataset, profile) != item.source_digest or _source_changed(dataset, suggestions_of(item), profile):
+    if not same_source(item, dataset, profile) or _source_changed(dataset, suggestions_of(item), profile):
         item.status = STALE
         ckan_model.Session.commit()
         raise ProposalError(_("The text of the dataset has changed since this was proposed. Ask for a new proposal."))

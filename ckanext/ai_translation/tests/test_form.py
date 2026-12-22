@@ -60,6 +60,10 @@ def test_line_breaks_as_the_browser_posts_them_count_as_the_same_text():
     draft = {"notes_translated-sv": "a\r\nb", "notes_translated-en": "c\r\nd"}   # as the script sends a text area
     assert json.loads(form.with_saved_state(draft, saved, PROFILE)["translation_hashes"]) == {
         "notes_translated:en": source_digest("old")}
+    # The first time an imported dataset is opened it is stored with LF: still the same text, and still outdated.
+    imported = dict(saved, notes="a\nb", notes_translated={"sv": "a\nb", "en": "c\nd"})
+    assert json.loads(form.with_saved_state(draft, imported, PROFILE)["translation_hashes"]) == {
+        "notes_translated:en": source_digest("old")}
 
 
 @pytest.mark.usefixtures("translating")

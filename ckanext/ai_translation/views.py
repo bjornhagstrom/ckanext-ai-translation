@@ -238,7 +238,7 @@ def _proposals(endpoint: str, template: str):
         # As Apply will see it (review 2026-12-13): a proposal made from a source text the dataset no longer has cannot be
         # applied, and a suggestion whose translation was changed since is not applied, so neither is offered.
         stale = ""
-        if (proposals.digest_of(dataset, profile) != item.source_digest
+        if (not proposals.same_source(item, dataset, profile)
                 or proposals._source_changed(dataset, stored, profile)):
             stale = _("The text of the dataset has changed since this was proposed. Ask for a new proposal.")
         suggestions = [] if stale else proposals.still_open(dataset, stored)

@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_call:   # release.yml runs these before it publishes
 
+permissions:
+  contents: read
+
 jobs:
   pytest:
     # Every supported CKAN release line: 2.10, 2.11.1 (the oldest 2.11 release), the newest 2.11 patch, and 2.12. The

@@ -38,6 +38,24 @@ def _dataset(title="Badplatser", english="", keywords=("badplats", "vatten"), **
 
 # --- Pure functions ----------------------------------------------------------------------------------------------------
 
+def test_a_proposal_stored_before_the_line_breaks_were_made_equal_still_counts():
+    """Up to 0.2.1 the digest was of the text with its CRLF: a rejected proposal must not be asked for again."""
+    import hashlib
+    from types import SimpleNamespace
+
+    crlf = _dataset(title="Bad\r\nplatser")
+    texts = proposals.source_texts(crlf, PROFILE)
+    old = {field: hashlib.sha256(str(value or "").strip().encode()).hexdigest()[:16] if not isinstance(value, (list, tuple))
+           else proposals.source_digest(value) for field, value in sorted(texts.items())}
+    item = SimpleNamespace(source_digest=hashlib.sha256(json.dumps(old).encode()).hexdigest())
+    assert item.source_digest != proposals.digest_of(crlf, PROFILE)
+    assert proposals.same_source(item, crlf, PROFILE)
+    assert proposals.same_source(item, _dataset(title="Bad\nplatser"), PROFILE)   # stored with LF since, by an import
+    assert not proposals.same_source(item, _dataset(title="Bad\r\nplatser 2025"), PROFILE)
+    now = SimpleNamespace(source_digest=proposals.digest_of(crlf, PROFILE))
+    assert proposals.same_source(now, _dataset(title="Bad\nplatser"), PROFILE)
+
+
 def test_the_digest_follows_the_source_text_and_not_the_translation():
     base = proposals.digest_of(_dataset(), PROFILE)
     assert proposals.digest_of(_dataset(english="Bathing sites"), PROFILE) == base

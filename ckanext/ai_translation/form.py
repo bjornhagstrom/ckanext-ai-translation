@@ -142,7 +142,7 @@ def pending_proposal(package_id, user=None):
     except (toolkit.ObjectNotFound, toolkit.NotAuthorized):
         return None
     profile = active_profile()
-    if proposals.digest_of(dataset, profile) != item.source_digest or proposals._source_changed(
+    if not proposals.same_source(item, dataset, profile) or proposals._source_changed(
             dataset, proposals.suggestions_of(item), profile):
         return None   # made from a source text the dataset no longer has
     # Only what is still open: a suggestion used in this form and saved is done.
